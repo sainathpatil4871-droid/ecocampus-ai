@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --bg-page: #FDF7F2;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #FFF8F3;
+  --bg-muted: #FEEAE1;
+  --border-warm: #EDE0D4;
+  --text-main: #231914;
+  --text-muted: #564338;
+  --text-placeholder: #A48C7F;
+  --accent-primary: #8F3B00;
+  --accent-primary-hover: #9A3F06;
+  --accent-teal: #065F5B;
+  --accent-teal-hover: #0D736E;
+  --badge-ok-bg: #DCFCE7;
+  --badge-ok-text: #065F5B;
+  --badge-ok-border: #86EFAC;
+  --badge-warn-bg: #FEF3C7;
+  --badge-warn-text: #92400E;
+  --badge-warn-border: #FCD34D;
+  --badge-err-bg: #FFDAD6;
+  --badge-err-text: #93000A;
+  --badge-err-border: #FCA5A5;
+  --switch-off: #D6C7BC;
+}
+
+.dark {
+  --bg-page: #140E0B;
+  --bg-card: #1E1612;
+  --bg-subtle: #271D18;
+  --bg-muted: #352720;
+  --border-warm: #3A2B23;
+  --text-main: #F5EBE4;
+  --text-muted: #C7B5A8;
+  --text-placeholder: #8A766B;
+  --accent-primary: #D96B27;
+  --accent-primary-hover: #EA7C37;
+  --accent-teal: #2DD4BF;
+  --accent-teal-hover: #5EEAD4;
+  --badge-ok-bg: #064E3B;
+  --badge-ok-text: #6EE7B7;
+  --badge-ok-border: #059669;
+  --badge-warn-bg: #451A03;
+  --badge-warn-text: #FCD34D;
+  --badge-warn-border: #D97706;
+  --badge-err-bg: #450A0A;
+  --badge-err-text: #FCA5A5;
+  --badge-err-border: #DC2626;
+  --switch-off: #4B3A30;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media print {
+  :root,
+  .dark {
+    --bg-page: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #FFF8F3;
+    --border-warm: #E5E7EB;
+    --text-main: #111827;
+    --text-muted: #4B5563;
+  }
+
+  body {
+    background-color: #FFFFFF !important;
+    color: #111827 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container {
+    position: static !important;
+    inset: auto !important;
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+}
