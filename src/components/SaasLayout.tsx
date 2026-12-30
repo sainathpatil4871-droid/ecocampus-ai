@@ -72,11 +72,11 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
             onClick={() => handleNav('dashboard')}
             className="inline-flex items-center gap-2.5 cursor-pointer"
           >
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] bg-[var(--accent-primary)] text-white">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] bg-[var(--accent-primary)] text-white">
               <Leaf className="w-4 h-4" />
             </span>
             <div className="text-left">
-              <div className="text-sm font-bold text-[var(--text-main)] leading-none">
+              <div className="font-display text-sm font-semibold text-[var(--text-main)] leading-none">
                 EcoCampus AI
               </div>
               <div className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate max-w-[155px]">
@@ -88,7 +88,7 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
 
         {/* Navigation Links */}
         <nav aria-label="Workspace navigation" className="flex-1 px-3 py-4 flex flex-col gap-1">
-          <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          <div className="px-3 pb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Workspace
           </div>
           {SIDEBAR_ITEMS.map((item) => {
@@ -99,7 +99,7 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => handleNav(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[8px] text-sm font-medium transition-colors cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-[var(--accent-primary)] text-white shadow-xs'
                     : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-main)]'
@@ -111,13 +111,13 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
             );
           })}
 
-          <div className="mt-4 px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          <div className="mt-4 px-3 pb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Reports &amp; AI
           </div>
           <button
             type="button"
             onClick={onOpenAiReport}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[8px] text-sm font-medium text-[var(--badge-ok-text)] bg-[var(--badge-ok-bg)]/70 hover:bg-[var(--badge-ok-bg)] transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium text-[var(--accent-terracotta)] bg-[var(--accent-terracotta-bg)] hover:opacity-90 transition-opacity cursor-pointer"
           >
             <Bot className="w-4 h-4 shrink-0" />
             <span>AI Audit Report</span>
@@ -127,7 +127,7 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
             <button
               type="button"
               onClick={() => exportCampusCsv(inputs, result)}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[8px] text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4 shrink-0" />
               <span>Export Data (.CSV)</span>
@@ -138,9 +138,9 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
         {/* Bottom Status + Back to Home */}
         <div className="p-3 border-t border-[var(--border-warm)] flex flex-col gap-2">
           {hasData && (
-            <div className="px-3 py-2.5 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-warm)]">
+            <div className="px-3 py-2.5 rounded-[10px] bg-[var(--bg-subtle)] border border-[var(--border-warm)]">
               <div className="text-[11px] text-[var(--text-muted)]">Net Per-Capita</div>
-              <div className="text-sm font-bold text-[var(--text-main)] tabular-nums">
+              <div className="font-mono text-sm font-semibold text-[var(--text-main)] tabular-nums">
                 {Math.round(result.perCapita).toLocaleString('en-IN')} kg CO₂e/yr
               </div>
               <div className="text-[11px] font-medium text-[var(--accent-teal)] mt-0.5">
@@ -152,7 +152,7 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
           <button
             type="button"
             onClick={() => handleNav('landing')}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-[8px] text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-[10px] text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home Page</span>
@@ -170,10 +170,12 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
           <div className="relative w-72 max-w-[85vw] bg-[var(--bg-card)] h-full border-r border-[var(--border-warm)] flex flex-col z-10">
             <div className="h-16 px-4 border-b border-[var(--border-warm)] flex items-center justify-between">
               <div className="inline-flex items-center gap-2">
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] bg-[var(--accent-primary)] text-white">
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] bg-[var(--accent-primary)] text-white">
                   <Leaf className="w-4 h-4" />
                 </span>
-                <span className="text-sm font-bold text-[var(--text-main)]">EcoCampus AI</span>
+                <span className="font-display text-sm font-semibold text-[var(--text-main)]">
+                  EcoCampus AI
+                </span>
               </div>
               <button
                 type="button"
@@ -193,7 +195,7 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleNav(item.id)}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[8px] text-sm font-medium cursor-pointer ${
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium cursor-pointer ${
                       isActive
                         ? 'bg-[var(--accent-primary)] text-white'
                         : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]'
@@ -211,7 +213,7 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
                   setMobileMenuOpen(false);
                   onOpenAiReport();
                 }}
-                className="mt-2 w-full flex items-center gap-3 px-3 py-2.5 rounded-[8px] text-sm font-medium text-[var(--badge-ok-text)] bg-[var(--badge-ok-bg)] cursor-pointer"
+                className="mt-2 w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium text-[var(--accent-terracotta)] bg-[var(--accent-terracotta-bg)] cursor-pointer"
               >
                 <Bot className="w-4 h-4" />
                 <span>AI Audit Report</span>
@@ -222,7 +224,7 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
               <button
                 type="button"
                 onClick={() => handleNav('landing')}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-[8px] text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-[10px] text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Home Page</span>
@@ -241,16 +243,18 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden p-2 -ml-2 rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+              className="lg:hidden p-2 -ml-2 rounded-[8px] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <span className="text-sm font-semibold text-[var(--text-main)]">{currentTitle}</span>
+            <span className="font-display text-base font-semibold text-[var(--text-main)]">
+              {currentTitle}
+            </span>
           </div>
 
           <div className="flex items-center gap-2.5">
             {hasData && (
-              <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-warm)] text-xs font-medium text-[var(--text-main)] tabular-nums">
+              <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-warm)] font-mono text-xs font-medium text-[var(--text-main)] tabular-nums">
                 {Math.round(result.perCapita).toLocaleString('en-IN')} kg CO₂e/capita
               </span>
             )}
@@ -258,7 +262,7 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
             <button
               type="button"
               onClick={onOpenAiReport}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[var(--accent-terracotta)] hover:bg-[var(--accent-terracotta-hover)] text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               <Bot className="w-3.5 h-3.5" />
               <span>Analyze with AI</span>

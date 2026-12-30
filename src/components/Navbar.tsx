@@ -2,7 +2,13 @@ import React from 'react';
 import { Calculator, Leaf } from 'lucide-react';
 import { ThemeToggle, type ThemeMode } from './ThemeToggle';
 
-export type AppTab = 'landing' | 'dashboard' | 'calculator' | 'standards' | 'sdg' | 'methodology';
+export type AppTab =
+  | 'landing'
+  | 'dashboard'
+  | 'calculator'
+  | 'standards'
+  | 'sdg'
+  | 'methodology';
 
 interface NavbarProps {
   activeTab: AppTab;
@@ -11,7 +17,7 @@ interface NavbarProps {
   onToggleTheme: () => void;
 }
 
-const NAV_LINKS: Array<{ id: AppTab; label: string }> = [
+const NAV_LINKS: Array<{ id: Exclude<AppTab, 'landing' | 'dashboard'>; label: string }> = [
   { id: 'calculator', label: 'Calculator' },
   { id: 'standards', label: 'Indian Standards' },
   { id: 'sdg', label: 'SDG Mapping' },
@@ -26,23 +32,23 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   return (
     <header className="no-print sticky top-0 z-30 bg-[var(--bg-page)]/95 backdrop-blur-sm border-b border-[var(--border-warm)]">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 h-[72px] flex items-center justify-between gap-4">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Left Logo */}
         <button
           type="button"
           onClick={() => onNavigate('landing')}
           className="inline-flex items-center gap-2.5 text-left rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] cursor-pointer"
         >
-          <span className="inline-flex items-center justify-center w-9 h-9 rounded-[6px] bg-[var(--accent-primary)] text-white shadow-xs">
+          <span className="inline-flex items-center justify-center w-9 h-9 rounded-[10px] bg-[var(--accent-primary)] text-white shadow-xs">
             <Leaf className="w-5 h-5" />
           </span>
-          <span className="font-display text-xl font-semibold tracking-tight text-[var(--text-main)]">
+          <span className="font-display text-lg font-semibold tracking-tight text-[var(--text-main)]">
             EcoCampus AI
           </span>
         </button>
 
         {/* Center Links */}
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1.5">
           {NAV_LINKS.map((link) => {
             const isActive = activeTab === link.id;
             return (
@@ -50,10 +56,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={link.id}
                 type="button"
                 onClick={() => onNavigate(link.id)}
-                className={`text-sm font-semibold transition-colors cursor-pointer py-1 border-b-2 ${
+                className={`px-3.5 py-2 rounded-[10px] text-sm font-medium transition-colors cursor-pointer ${
                   isActive
-                    ? 'text-[var(--accent-primary)] border-[var(--accent-primary)]'
-                    : 'text-[var(--text-muted)] border-transparent hover:text-[var(--text-main)]'
+                    ? 'bg-[var(--accent-primary-soft)] text-[var(--text-main)] font-semibold'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)]'
                 }`}
               >
                 {link.label}
@@ -68,7 +74,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('dashboard')}
-            className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white rounded-[6px] text-sm font-semibold transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white rounded-[10px] text-sm font-semibold transition-colors shadow-xs cursor-pointer"
           >
             <Calculator className="w-4 h-4" />
             <span>Launch Calculator</span>
@@ -77,7 +83,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Mobile Nav Strip */}
-      <div className="md:hidden border-t border-[var(--border-warm)] px-4 py-2 flex items-center gap-4 overflow-x-auto">
+      <div className="md:hidden border-t border-[var(--border-warm)] px-4 py-2 flex items-center gap-2 overflow-x-auto">
         {NAV_LINKS.map((link) => {
           const isActive = activeTab === link.id;
           return (
@@ -85,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               key={link.id}
               type="button"
               onClick={() => onNavigate(link.id)}
-              className={`text-xs font-semibold whitespace-nowrap px-2.5 py-1 rounded-[6px] transition-colors cursor-pointer ${
+              className={`text-xs font-semibold whitespace-nowrap px-3 py-1.5 rounded-[8px] transition-colors cursor-pointer ${
                 isActive
                   ? 'bg-[var(--accent-primary)] text-white'
                   : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]'

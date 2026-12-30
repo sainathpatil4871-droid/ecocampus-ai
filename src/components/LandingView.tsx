@@ -1,7 +1,18 @@
 import React from 'react';
-import { BarChart3, Bot, CheckCircle2, FlaskConical } from 'lucide-react';
-import type { AppTab } from './Navbar';
+import {
+  ArrowRight,
+  BarChart3,
+  Bot,
+  Bus,
+  CheckCircle2,
+  ExternalLink,
+  FlaskConical,
+  Snowflake,
+  Trees,
+  Zap,
+} from 'lucide-react';
 import { Co2e } from './ChemText';
+import type { AppTab } from './Navbar';
 
 interface LandingViewProps {
   onNavigate: (tab: AppTab) => void;
@@ -9,143 +20,246 @@ interface LandingViewProps {
 
 export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
   return (
-    <div className="max-w-[1040px] mx-auto px-4 sm:px-8 pt-12 sm:pt-16 pb-16 flex flex-col gap-12">
-      {/* Clean Hero Section */}
-      <div className="max-w-[680px] mx-auto text-center flex flex-col items-center gap-5">
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text-main)] leading-tight">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 pb-16 flex flex-col gap-12">
+      {/* Centered Hero */}
+      <div className="max-w-[700px] mx-auto text-center flex flex-col items-center gap-5">
+        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] dark:text-[var(--accent-teal)] text-xs font-semibold">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          <span>CEA India &amp; IPCC AR6 Scope 1–3 Standard</span>
+        </span>
+
+        <h1 className="font-display text-3xl sm:text-[48px] sm:leading-[54px] font-semibold tracking-tight text-[var(--text-main)]">
           Measure, Analyze &amp; Decarbonize Your College Campus
         </h1>
 
-        <p className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed">
-          Built on Indian CEA &amp; IPCC standards across Scope 1, 2 &amp; 3—with an AI
-          Sustainability Agent and 17 UN SDG mapping.
+        <p className="text-base text-[var(--text-muted)] max-w-[58ch] leading-relaxed">
+          Built on Indian CEA &amp; IPCC standards across Scope 1, 2 &amp; 3—paired with an AI
+          Sustainability Agent and complete 17 UN SDG alignment.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
           <button
             type="button"
             onClick={() => onNavigate('dashboard')}
-            className="px-6 py-2.5 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white rounded-[8px] text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white rounded-[10px] text-sm font-semibold transition-colors cursor-pointer"
           >
-            Start Calculating
+            <span>Start Calculating</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('standards')}
-            className="px-6 py-2.5 bg-[var(--bg-card)] hover:bg-[var(--bg-subtle)] text-[var(--text-main)] border border-[var(--border-warm)] rounded-[8px] text-sm font-semibold transition-colors cursor-pointer"
+            className="px-6 py-2.5 bg-[var(--bg-card)] hover:bg-[var(--bg-subtle)] text-[var(--text-main)] border border-[var(--border-warm)] rounded-[10px] text-sm font-semibold transition-colors cursor-pointer"
           >
             View Indian Benchmarks
           </button>
         </div>
       </div>
 
-      {/* Simple Sample Campus Carbon Scorecard */}
-      <div className="max-w-[820px] w-full mx-auto bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[12px] p-6 sm:p-7 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.08)]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[var(--border-warm)]">
+      {/* Sample Campus Carbon Scorecard */}
+      <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-6 sm:p-8 shadow-[0_8px_24px_-6px_rgba(6,78,59,0.06)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[var(--border-warm)]">
           <div>
-            <span className="text-xs font-medium text-[var(--text-muted)]">
-              Sample Campus Carbon Scorecard
-            </span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl sm:text-4xl font-bold text-[var(--text-main)] tabular-nums">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+              Sample Campus Carbon Scorecard · Balanced Indian Campus
+            </div>
+            <div className="flex items-baseline gap-2.5 mt-1.5">
+              <span className="font-mono text-3xl sm:text-4xl font-semibold text-[var(--text-main)] tabular-nums">
                 1,420
               </span>
               <span className="text-sm text-[var(--text-muted)]">
-                kg <Co2e />/capita/yr
+                kg <Co2e /> / capita / yr
               </span>
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--badge-ok-bg)] text-[var(--badge-ok-text)] border border-[var(--badge-ok-border)] rounded-full text-xs font-semibold self-start sm:self-auto">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Within Low-Carbon Target (&le; 1,500 kg)</span>
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--badge-ok-bg)] text-[var(--badge-ok-text)] border border-[var(--badge-ok-border)] rounded-full text-xs font-semibold">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Within Low-Carbon Target (&le; 1,500 kg)</span>
+            </span>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('dashboard')}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-main)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+            >
+              <span>Inspect Full Breakdown</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
-        {/* Benchmark Bar */}
-        <div className="py-5 border-b border-[var(--border-warm)]">
-          <div className="flex items-center justify-between text-xs mb-2">
-            <span className="text-[var(--text-muted)]">
+        {/* Benchmark Progress Bar */}
+        <div className="py-6 border-b border-[var(--border-warm)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+            <span className="font-medium text-[var(--text-main)]">
               Net Per-Capita vs. Indian University Standard
             </span>
-            <span className="font-semibold text-[var(--text-main)] tabular-nums">
-              1,420 / 1,500 kg <Co2e />
+            <span className="font-mono text-[var(--text-muted)] tabular-nums">
+              1,420 / 1,500 kg <Co2e /> target · 2,000 kg national ref
             </span>
           </div>
           <div className="w-full h-2.5 bg-[var(--bg-muted)] rounded-full overflow-hidden">
             <div
-              className="h-full bg-[var(--accent-teal)] rounded-full"
-              style={{ width: '94.6%' }}
+              className="h-full bg-[var(--accent-primary)] dark:bg-[var(--accent-teal)] rounded-full"
+              style={{ width: '71%' }}
             />
+          </div>
+          <div className="flex justify-between text-[11px] text-[var(--text-muted)] mt-2 tabular-nums">
+            <span>0 kg (Net-Zero)</span>
+            <span className="font-semibold text-[var(--text-main)]">1,500 kg Low-Carbon Target</span>
+            <span>2,000 kg National Reference</span>
           </div>
         </div>
 
-        {/* Simple 4-item Equation Row */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5">
-          <div className="bg-[var(--bg-subtle)] rounded-[8px] p-3.5 border border-[var(--border-warm)]">
-            <div className="text-xs text-[var(--text-muted)]">Energy</div>
-            <div className="text-base font-semibold text-[var(--text-main)] mt-1 tabular-nums">
-              680 kg <Co2e />
+        {/* 4 Micro-metric Tiles */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
+          <div className="bg-[var(--bg-subtle)] rounded-[12px] p-4 border border-[var(--border-warm)] flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[var(--text-muted)]">
+                Grid &amp; Direct Energy
+              </span>
+              <Zap className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
             </div>
+            <div className="font-mono text-2xl font-semibold text-[var(--text-main)] tabular-nums">
+              680 kg
+            </div>
+            <span className="text-[11px] text-[var(--text-muted)]">
+              <Co2e />/capita · Scope 1 &amp; 2
+            </span>
           </div>
-          <div className="bg-[var(--bg-subtle)] rounded-[8px] p-3.5 border border-[var(--border-warm)]">
-            <div className="text-xs text-[var(--text-muted)]">Refrigerants</div>
-            <div className="text-base font-semibold text-[var(--text-main)] mt-1 tabular-nums">
-              310 kg <Co2e />
+
+          <div className="bg-[var(--bg-subtle)] rounded-[12px] p-4 border border-[var(--border-warm)] flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[var(--text-muted)]">
+                HVAC Refrigerants
+              </span>
+              <Snowflake className="w-4 h-4 text-[var(--accent-terracotta)]" />
             </div>
+            <div className="font-mono text-2xl font-semibold text-[var(--text-main)] tabular-nums">
+              310 kg
+            </div>
+            <span className="text-[11px] text-[var(--text-muted)]">
+              <Co2e />/capita · IPCC AR6 GWP
+            </span>
           </div>
-          <div className="bg-[var(--bg-subtle)] rounded-[8px] p-3.5 border border-[var(--border-warm)]">
-            <div className="text-xs text-[var(--text-muted)]">Commute</div>
-            <div className="text-base font-semibold text-[var(--text-main)] mt-1 tabular-nums">
-              540 kg <Co2e />
+
+          <div className="bg-[var(--bg-subtle)] rounded-[12px] p-4 border border-[var(--border-warm)] flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[var(--text-muted)]">Daily Commute</span>
+              <Bus className="w-4 h-4 text-[var(--text-muted)]" />
             </div>
+            <div className="font-mono text-2xl font-semibold text-[var(--text-main)] tabular-nums">
+              540 kg
+            </div>
+            <span className="text-[11px] text-[var(--text-muted)]">
+              <Co2e />/capita · 220 active days
+            </span>
           </div>
-          <div className="bg-[var(--bg-subtle)] rounded-[8px] p-3.5 border border-[var(--border-warm)]">
-            <div className="text-xs text-[var(--text-muted)]">Green Offsets</div>
-            <div className="text-base font-semibold text-[var(--accent-teal)] mt-1 tabular-nums">
-              -110 kg <Co2e />
+
+          <div className="bg-[var(--badge-ok-bg)]/55 rounded-[12px] p-4 border border-[var(--badge-ok-border)] flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[var(--badge-ok-text)]">
+                Green Offsets
+              </span>
+              <Trees className="w-4 h-4 text-[var(--accent-teal)]" />
             </div>
+            <div className="font-mono text-2xl font-semibold text-[var(--badge-ok-text)] tabular-nums">
+              -110 kg
+            </div>
+            <span className="text-[11px] text-[var(--badge-ok-text)]">
+              <Co2e />/capita · Solar &amp; Canopy
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Simple 3-Card Feature Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[10px] p-5 flex flex-col gap-2.5">
-          <div className="w-9 h-9 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-warm)] flex items-center justify-center text-[var(--accent-primary)]">
-            <FlaskConical className="w-4 h-4" />
+      {/* Asymmetric 1+2 Feature Bento Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left Feature Card (Large) */}
+        <div className="lg:col-span-7 bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-6 sm:p-8 flex flex-col justify-between gap-8">
+          <div className="flex flex-col gap-4">
+            <div className="w-10 h-10 rounded-[10px] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] dark:text-[var(--accent-teal)] flex items-center justify-center">
+              <FlaskConical className="w-5 h-5" />
+            </div>
+            <h2 className="font-display text-2xl font-semibold text-[var(--text-main)]">
+              Comprehensive Scope 1, 2 &amp; 3 Inventory
+            </h2>
+            <p className="text-sm text-[var(--text-muted)] leading-relaxed max-w-[54ch]">
+              Audit 28 India-specific emission and offset factors—from CEA thermal grid electricity
+              (0.675 kg CO₂/kWh) and hostel LPG to split-AC refrigerants, student commuting, and
+              rooftop solar displacement.
+            </p>
           </div>
-          <h2 className="text-base font-semibold text-[var(--text-main)]">
-            Comprehensive Scope 1, 2 &amp; 3
-          </h2>
-          <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-            Covers grid power, fuels, AC refrigerants, commuting, waste, and green offsets.
-          </p>
+
+          <div className="pt-4 border-t border-[var(--border-warm)] flex flex-wrap items-center gap-5">
+            <button
+              type="button"
+              onClick={() => onNavigate('calculator')}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-main)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+            >
+              <span>Open Carbon Calculator</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('methodology')}
+              className="text-sm text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
+            >
+              Browse 28 Emission Factors
+            </button>
+          </div>
         </div>
 
-        <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[10px] p-5 flex flex-col gap-2.5">
-          <div className="w-9 h-9 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-warm)] flex items-center justify-center text-[var(--accent-teal)]">
-            <BarChart3 className="w-4 h-4" />
+        {/* Right Column (2 Stacked Cards) */}
+        <div className="lg:col-span-5 flex flex-col gap-6">
+          <div className="flex-1 bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-6 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-[var(--text-main)]">
+                  Indian Campus Benchmarking
+                </h2>
+                <p className="text-xs text-[var(--text-muted)] mt-1.5 leading-relaxed">
+                  Compare per-capita emissions against the 1,500 kg target, 2,000 kg national
+                  reference, and &le; 100 kWh/m²/yr Building EUI.
+                </p>
+              </div>
+              <BarChart3 className="w-5 h-5 text-[var(--accent-primary)] dark:text-[var(--accent-teal)] shrink-0" />
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('standards')}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] dark:text-[var(--accent-teal)] hover:underline cursor-pointer self-start"
+            >
+              <span>Explore Standards</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
-          <h2 className="text-base font-semibold text-[var(--text-main)]">
-            Indian Campus Benchmarking
-          </h2>
-          <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-            Compares your campus against the 1,500 kg target and 2,000 kg national reference.
-          </p>
-        </div>
 
-        <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[10px] p-5 flex flex-col gap-2.5">
-          <div className="w-9 h-9 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-warm)] flex items-center justify-center text-[var(--accent-primary)]">
-            <Bot className="w-4 h-4" />
+          <div className="flex-1 bg-[var(--accent-terracotta-bg)] border border-[var(--accent-terracotta)]/25 rounded-[16px] p-6 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-[var(--text-main)]">
+                  AI Sustainability Agent
+                </h2>
+                <p className="text-xs text-[var(--text-muted)] mt-1.5 leading-relaxed">
+                  Pinpoint top emission hotspots and receive practical decarbonization steps mapped
+                  to all 17 UN SDGs.
+                </p>
+              </div>
+              <Bot className="w-5 h-5 text-[var(--accent-terracotta)] shrink-0" />
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('dashboard')}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-terracotta)] hover:underline cursor-pointer self-start"
+            >
+              <span>View AI Recommendations</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
-          <h2 className="text-base font-semibold text-[var(--text-main)]">
-            AI Sustainability Agent
-          </h2>
-          <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-            Finds your top emission hotspots and gives practical steps to cut carbon and costs.
-          </p>
         </div>
       </div>
     </div>

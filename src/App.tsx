@@ -116,8 +116,8 @@ export function App() {
           <main className="flex-1 no-print">
             <LandingView onNavigate={handleNavigate} />
           </main>
-          <footer className="no-print border-t border-[var(--border-warm)] bg-[var(--bg-subtle)]">
-            <div className="max-w-[1040px] mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <footer className="no-print border-t border-[var(--border-warm)] bg-[var(--bg-card)]">
+            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2">
               <span className="text-xs font-medium text-[var(--text-main)]">
                 EcoCampus AI — Campus Carbon Footprint Calculator &amp; Sustainability Agent
               </span>
@@ -157,6 +157,7 @@ export function App() {
           )}
           {activeTab === 'standards' && (
             <IndianStandardsView
+              campusName={inputs.campusName}
               result={result}
               onGoCalculator={() => handleNavigate('calculator')}
             />

@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BarChart3,
   Bot,
+  Building2,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -13,6 +14,7 @@ import {
   RotateCcw,
   Snowflake,
   Sparkles,
+  TrainFront,
   Trees,
   Zap,
 } from 'lucide-react';
@@ -53,7 +55,7 @@ interface NumberFieldProps {
   label: string;
   value: number | null;
   onChange: (val: number | null) => void;
-  unit: string;
+  unit?: string;
   placeholder?: string;
   required?: boolean;
   hint?: string;
@@ -73,13 +75,13 @@ const NumberField: React.FC<NumberFieldProps> = ({
   step = 1,
 }) => {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <label className="text-xs font-medium text-[var(--text-main)]">
+        <label className="text-xs font-semibold text-[var(--text-main)]">
           {label}
-          {required && <span className="text-[var(--accent-primary)] ml-0.5">*</span>}
+          {required && <span className="text-[var(--accent-terracotta)] ml-0.5">*</span>}
         </label>
-        <span className="text-[11px] text-[var(--text-muted)]">{unit}</span>
+        {unit && <span className="font-mono text-[11px] text-[var(--text-muted)]">{unit}</span>}
       </div>
       <input
         type="number"
@@ -96,7 +98,7 @@ const NumberField: React.FC<NumberFieldProps> = ({
           const parsed = parseFloat(raw);
           onChange(Number.isNaN(parsed) ? null : Math.max(0, parsed));
         }}
-        className="w-full rounded-[8px] border border-[var(--border-warm)] px-3 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-placeholder)] bg-[var(--bg-card)] transition-colors focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/20 tabular-nums"
+        className="w-full rounded-[10px] border border-[var(--border-warm)] px-3 py-2 font-mono text-sm text-[var(--text-main)] placeholder:text-[var(--text-placeholder)] bg-[var(--bg-subtle)] focus:bg-[var(--bg-card)] transition-colors focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/15 tabular-nums"
       />
       {hint && <span className="text-[11px] text-[var(--text-muted)]">{hint}</span>}
     </div>
@@ -116,6 +118,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
 }) => {
   const [lpgMode, setLpgMode] = useState<'kg' | 'cylinders'>('kg');
   const [showAnalysis, setShowAnalysis] = useState(false);
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const analysisRef = useRef<HTMLDivElement | null>(null);
 
   const [openAccordions, setOpenAccordions] = useState<Record<OptionalSectionKey, boolean>>({
@@ -127,6 +130,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
   });
 
   const updateField = <K extends keyof CampusInputs>(key: K, val: CampusInputs[K]) => {
+    setActivePresetId(null);
     onChange({ ...inputs, [key]: val });
   };
 
@@ -135,6 +139,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
     key: K,
     val: CampusInputs[K]
   ) => {
+    setActivePresetId(null);
     const shouldEnable =
       typeof val === 'number' && val > 0 ? true : inputs.enabledSections[section];
     onChange({
@@ -148,6 +153,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
   };
 
   const toggleSectionEnabled = (section: OptionalSectionKey) => {
+    setActivePresetId(null);
     onChange({
       ...inputs,
       enabledSections: {
@@ -161,12 +167,14 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
     setOpenAccordions((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  const handleLoadPreset = (presetInputs: CampusInputs) => {
+  const handleLoadPreset = (presetId: string, presetInputs: CampusInputs) => {
+    setActivePresetId(presetId);
     onChange({ ...presetInputs, campusName: inputs.campusName });
     setShowAnalysis(true);
   };
 
   const handleClearAll = () => {
+    setActivePresetId(null);
     onReset();
     setShowAnalysis(false);
   };
@@ -189,13 +197,13 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
   ];
 
   const sectorDonutData = [
-    { name: 'Energy & Fleet', value: Math.round(result.sectorTotals.energy), color: '#D96B27' },
+    { name: 'Energy & Fleet', value: Math.round(result.sectorTotals.energy), color: '#AC3400' },
     {
       name: 'HVAC Refrigerants',
       value: Math.round(result.sectorTotals.refrigerants),
-      color: '#F59E0B',
+      color: '#D97706',
     },
-    { name: 'Commute & Travel', value: Math.round(result.sectorTotals.commute), color: '#0D9488' },
+    { name: 'Commute & Travel', value: Math.round(result.sectorTotals.commute), color: '#003527' },
     { name: 'Waste & Water', value: Math.round(result.sectorTotals.wasteAndWater), color: '#64748B' },
   ].filter((d) => d.value > 0);
 
@@ -205,15 +213,15 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
       value: Math.round(result.perCapita),
       fill:
         result.compliance.level === 'compliant'
-          ? '#0D9488'
+          ? '#064E3B'
           : result.compliance.level === 'moderate'
           ? '#D97706'
-          : '#DC2626',
+          : '#AC3400',
     },
     {
       name: 'Low-Carbon Target',
       value: BENCHMARKS.TARGET_LOW_CARBON_KG,
-      fill: '#065F5B',
+      fill: '#15803D',
     },
     {
       name: 'India National Avg',
@@ -238,17 +246,19 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
     backgroundColor: 'var(--bg-card)',
     borderColor: 'var(--border-warm)',
     color: 'var(--text-main)',
-    borderRadius: 8,
+    borderRadius: 10,
     fontSize: 12,
   };
 
   return (
     <div className="max-w-[920px] mx-auto px-4 sm:px-8 py-8 flex flex-col gap-6">
       {/* Header + Sample Dataset Loader */}
-      <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[12px] p-5 flex flex-col gap-4">
+      <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-5 sm:p-6 flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-main)]">Campus Carbon Calculator</h1>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--text-main)]">
+              Campus Carbon Calculator
+            </h1>
             <p className="text-sm text-[var(--text-muted)] mt-0.5">
               Enter your campus numbers below, or load a sample dataset to explore.
             </p>
@@ -256,7 +266,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           <button
             type="button"
             onClick={handleClearAll}
-            className="px-3 py-1.5 rounded-[8px] border border-[var(--border-warm)] bg-[var(--bg-card)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--text-muted)] transition-colors cursor-pointer inline-flex items-center gap-1.5 self-start sm:self-auto"
+            className="px-3.5 py-2 rounded-[10px] border border-[var(--border-warm)] bg-[var(--bg-card)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--text-muted)] transition-colors cursor-pointer inline-flex items-center gap-1.5 self-start sm:self-auto"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Clear All</span>
@@ -267,54 +277,68 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           <span className="text-xs font-medium text-[var(--text-muted)] mr-1">
             Load Sample Dataset:
           </span>
-          {CAMPUS_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => handleLoadPreset(preset.inputs)}
-              title={preset.description}
-              className="px-3 py-1.5 rounded-[8px] border border-[var(--border-warm)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] text-xs font-semibold text-[var(--text-main)] transition-colors cursor-pointer inline-flex items-center gap-1.5"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-              <span>{preset.name}</span>
-            </button>
-          ))}
+          {CAMPUS_PRESETS.map((preset) => {
+            const isSelected = activePresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => handleLoadPreset(preset.id, preset.inputs)}
+                title={preset.description}
+                className={`px-3 py-1.5 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  isSelected
+                    ? 'bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]'
+                    : 'border-[var(--border-warm)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] text-[var(--text-main)]'
+                }`}
+              >
+                <Sparkles
+                  className={`w-3.5 h-3.5 ${
+                    isSelected ? 'text-white' : 'text-[var(--accent-terracotta)]'
+                  }`}
+                />
+                <span>{preset.name}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* SECTION A: COMPULSORY CORE FACTORS */}
-      <section className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[12px] p-5 sm:p-6 flex flex-col gap-5">
+      <section className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-5 sm:p-6 flex flex-col gap-5">
         <div className="flex items-center justify-between border-b border-[var(--border-warm)] pb-3">
           <div>
-            <span className="text-xs font-semibold text-[var(--accent-primary)]">
+            <span className="text-xs font-semibold text-[var(--accent-terracotta)]">
               Required Inputs
             </span>
-            <h2 className="text-lg font-semibold text-[var(--text-main)]">
+            <h2 className="font-display text-lg font-semibold text-[var(--text-main)]">
               Compulsory Core Factors
             </h2>
           </div>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-warm)] text-[var(--text-muted)]">
+          <span className="font-mono text-xs px-2.5 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-warm)] text-[var(--text-muted)]">
             Marked with *
           </span>
         </div>
 
         {/* 1. Campus Profile */}
         <div className="flex flex-col gap-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            1. Campus Profile
-          </h3>
+          <div className="flex items-center gap-2">
+            <Building2 className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              1. Campus Profile
+            </h3>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
-                <label className="text-xs font-medium text-[var(--text-main)]">Campus Name</label>
-                <span className="text-[11px] text-[var(--text-muted)]">Optional</span>
+                <label className="text-xs font-semibold text-[var(--text-main)]">Campus Name</label>
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">Optional</span>
               </div>
               <input
                 type="text"
                 value={inputs.campusName ?? ''}
                 onChange={(e) => updateField('campusName', e.target.value)}
                 placeholder="Enter campus name"
-                className="w-full rounded-[8px] border border-[var(--border-warm)] px-3 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-placeholder)] bg-[var(--bg-card)] transition-colors focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/20"
+                className="w-full rounded-[10px] border border-[var(--border-warm)] px-3 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-placeholder)] bg-[var(--bg-subtle)] focus:bg-[var(--bg-card)] transition-colors focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/15"
               />
               <span className="text-[11px] text-[var(--text-muted)]">
                 Shown on dashboard &amp; PDF
@@ -346,10 +370,13 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
         {/* 2. Scope 2 — Grid Electricity */}
         <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-warm)]">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              2. Scope 2 — Grid Electricity
-            </h3>
-            <span className="text-xs text-[var(--accent-teal)] font-medium">
+            <div className="flex items-center gap-2">
+              <Zap className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                2. Scope 2 — Grid Electricity
+              </h3>
+            </div>
+            <span className="font-mono text-xs text-[var(--accent-teal)] font-medium">
               0.675 kg <Co2 />/kWh
             </span>
           </div>
@@ -367,10 +394,13 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
         {/* 3. Scope 1 — Primary Direct Fuels */}
         <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-warm)]">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              3. Scope 1 — Primary Direct Fuels
-            </h3>
-            <div className="inline-flex rounded-[6px] border border-[var(--border-warm)] overflow-hidden text-[11px] font-semibold">
+            <div className="flex items-center gap-2">
+              <Flame className="w-4 h-4 text-[var(--accent-terracotta)]" />
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                3. Scope 1 — Primary Direct Fuels
+              </h3>
+            </div>
+            <div className="inline-flex rounded-[8px] border border-[var(--border-warm)] overflow-hidden text-[11px] font-semibold">
               <button
                 type="button"
                 onClick={() => setLpgMode('kg')}
@@ -451,10 +481,13 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
         {/* 4. Scope 3 — Daily Student & Staff Commute */}
         <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-warm)]">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              4. Scope 3 — Daily Commute (Avg Round-Trip)
-            </h3>
-            <span className="text-xs text-[var(--text-muted)]">
+            <div className="flex items-center gap-2">
+              <TrainFront className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                4. Scope 3 — Daily Commute (Avg Round-Trip)
+              </h3>
+            </div>
+            <span className="font-mono text-xs text-[var(--text-muted)]">
               × {inputs.activeDays ?? 220} days/yr
             </span>
           </div>
@@ -522,7 +555,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               5. Scope 3 — Solid Waste (Landfill)
             </h3>
-            <span className="text-xs text-[var(--text-muted)]">
+            <span className="font-mono text-xs text-[var(--text-muted)]">
               0.52 kg <Co2e />/kg
             </span>
           </div>
@@ -540,7 +573,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
       {/* SECTION B: OPTIONAL ADVANCED FACTORS */}
       <div className="flex flex-col gap-3">
         <div className="px-1 flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Optional Advanced Factors
           </span>
           <span className="text-xs text-[var(--text-muted)]">
@@ -550,18 +583,19 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
 
         <OptionalAccordion
           title="Scope 1 — HVAC / AC Refrigerant Leakage (IPCC AR6)"
-          subtitle={`Subtotal: ${fmt(result.breakdown.refrigerants)} kg CO₂e/yr`}
+          subtitle={`${fmt(result.breakdown.refrigerants)} kg CO₂e/yr`}
+          subtitleColor="terracotta"
           enabled={inputs.enabledSections.refrigerants}
           isOpen={openAccordions.refrigerants}
           onToggleEnabled={() => toggleSectionEnabled('refrigerants')}
           onToggleOpen={() => toggleAccordion('refrigerants')}
-          icon={<Snowflake className="w-4 h-4 text-[var(--accent-primary)]" />}
+          icon={<Snowflake className="w-4 h-4 text-[var(--accent-terracotta)]" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <NumberField
               label="R-32 (Split ACs)"
               value={inputs.refR32Kg}
-              onChange={(v) => updateField('refR32Kg', v)}
+              onChange={(v) => updateOptionalField('refrigerants', 'refR32Kg', v)}
               unit="kg/yr"
               placeholder="e.g. 120"
               hint="EF: 771 kg CO₂e/kg"
@@ -569,7 +603,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="R-410A (VRF / Comm.)"
               value={inputs.refR410aKg}
-              onChange={(v) => updateField('refR410aKg', v)}
+              onChange={(v) => updateOptionalField('refrigerants', 'refR410aKg', v)}
               unit="kg/yr"
               placeholder="e.g. 180"
               hint="EF: 2,256 kg CO₂e/kg"
@@ -577,7 +611,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="R-134a (Chillers)"
               value={inputs.refR134aKg}
-              onChange={(v) => updateField('refR134aKg', v)}
+              onChange={(v) => updateOptionalField('refrigerants', 'refR134aKg', v)}
               unit="kg/yr"
               placeholder="e.g. 80"
               hint="EF: 1,530 kg CO₂e/kg"
@@ -587,18 +621,21 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
 
         <OptionalAccordion
           title="Scope 1 — Campus-Owned Fleet"
-          subtitle={`Subtotal: ${fmt(result.breakdown.campusFleet)} kg CO₂e/yr`}
+          subtitle={`${fmt(result.breakdown.campusFleet)} kg CO₂e/yr`}
+          subtitleColor="muted"
           enabled={inputs.enabledSections.campusFleet}
           isOpen={openAccordions.campusFleet}
           onToggleEnabled={() => toggleSectionEnabled('campusFleet')}
           onToggleOpen={() => toggleAccordion('campusFleet')}
-          icon={<Flame className="w-4 h-4 text-[var(--accent-primary)]" />}
+          icon={
+            <Flame className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
+          }
         >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <NumberField
               label="Shuttle / College Buses (Diesel)"
               value={inputs.fleetDieselBusL}
-              onChange={(v) => updateField('fleetDieselBusL', v)}
+              onChange={(v) => updateOptionalField('campusFleet', 'fleetDieselBusL', v)}
               unit="L/yr"
               placeholder="e.g. 55000"
               hint="EF: 2.68 kg CO₂/L"
@@ -606,7 +643,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="Admin Petrol Vehicles"
               value={inputs.fleetPetrolAdminL}
-              onChange={(v) => updateField('fleetPetrolAdminL', v)}
+              onChange={(v) => updateOptionalField('campusFleet', 'fleetPetrolAdminL', v)}
               unit="L/yr"
               placeholder="e.g. 4000"
               hint="EF: 2.31 kg CO₂/L"
@@ -614,7 +651,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="Campus CNG Vehicles"
               value={inputs.fleetCngKg}
-              onChange={(v) => updateField('fleetCngKg', v)}
+              onChange={(v) => updateOptionalField('campusFleet', 'fleetCngKg', v)}
               unit="kg/yr"
               placeholder="e.g. 2000"
               hint="EF: 2.69 kg CO₂/kg"
@@ -624,7 +661,8 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
 
         <OptionalAccordion
           title="Scope 3 — Additional Commute Modes (CNG & EVs)"
-          subtitle={`Subtotal: ${fmt(result.breakdown.additionalCommute)} kg CO₂e/yr`}
+          subtitle={`${fmt(result.breakdown.additionalCommute)} kg CO₂e/yr`}
+          subtitleColor="muted"
           enabled={inputs.enabledSections.additionalCommute}
           isOpen={openAccordions.additionalCommute}
           onToggleEnabled={() => toggleSectionEnabled('additionalCommute')}
@@ -635,7 +673,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="CNG Car"
               value={inputs.commuteCngCarKmDay}
-              onChange={(v) => updateField('commuteCngCarKmDay', v)}
+              onChange={(v) => updateOptionalField('additionalCommute', 'commuteCngCarKmDay', v)}
               unit="km/day"
               placeholder="e.g. 1200"
               hint="EF: 0.112 kg CO₂/km"
@@ -643,7 +681,9 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="E-Scooter / EV 2W"
               value={inputs.commuteEvTwoWheelerKmDay}
-              onChange={(v) => updateField('commuteEvTwoWheelerKmDay', v)}
+              onChange={(v) =>
+                updateOptionalField('additionalCommute', 'commuteEvTwoWheelerKmDay', v)
+              }
               unit="km/day"
               placeholder="e.g. 4500"
               hint="EF: 0.012 kg CO₂/km"
@@ -651,7 +691,9 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="EV Four-Wheeler"
               value={inputs.commuteEvFourWheelerKmDay}
-              onChange={(v) => updateField('commuteEvFourWheelerKmDay', v)}
+              onChange={(v) =>
+                updateOptionalField('additionalCommute', 'commuteEvFourWheelerKmDay', v)
+              }
               unit="km/day"
               placeholder="e.g. 800"
               hint="EF: 0.045 kg CO₂/km"
@@ -661,7 +703,8 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
 
         <OptionalAccordion
           title="Scope 3 — Water, Paper, E-Waste, Air Travel & EUI"
-          subtitle={`Subtotal: ${fmt(result.breakdown.waterPaperWaste)} kg CO₂e/yr`}
+          subtitle={`${fmt(result.breakdown.waterPaperWaste)} kg CO₂e/yr`}
+          subtitleColor="muted"
           enabled={inputs.enabledSections.waterPaperWaste}
           isOpen={openAccordions.waterPaperWaste}
           onToggleEnabled={() => toggleSectionEnabled('waterPaperWaste')}
@@ -672,7 +715,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="Built-up Campus Area (for EUI)"
               value={inputs.builtUpAreaSqm}
-              onChange={(v) => updateField('builtUpAreaSqm', v)}
+              onChange={(v) => updateOptionalField('waterPaperWaste', 'builtUpAreaSqm', v)}
               unit="m²"
               placeholder="e.g. 24000"
               hint="Enables kWh/m²/yr EUI"
@@ -680,7 +723,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="Municipal Water & Wastewater"
               value={inputs.waterWastewaterKl}
-              onChange={(v) => updateField('waterWastewaterKl', v)}
+              onChange={(v) => updateOptionalField('waterPaperWaste', 'waterWastewaterKl', v)}
               unit="kL/yr"
               placeholder="e.g. 85000"
               hint="EF: 0.42 kg CO₂e/kL"
@@ -688,7 +731,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="Paper (Exams, Printing, Office)"
               value={inputs.paperKg}
-              onChange={(v) => updateField('paperKg', v)}
+              onChange={(v) => updateOptionalField('waterPaperWaste', 'paperKg', v)}
               unit="kg/yr"
               placeholder="e.g. 18000"
               hint="1 ream A4 ≈ 2.5 kg · EF: 0.95"
@@ -696,7 +739,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="Dry Plastic / Packaging Waste"
               value={inputs.dryPlasticWasteKg}
-              onChange={(v) => updateField('dryPlasticWasteKg', v)}
+              onChange={(v) => updateOptionalField('waterPaperWaste', 'dryPlasticWasteKg', v)}
               unit="kg/yr"
               placeholder="e.g. 14000"
               hint="EF: 0.48 kg CO₂e/kg"
@@ -704,7 +747,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="E-Waste (Lab PCs / Peripherals)"
               value={inputs.eWasteKg}
-              onChange={(v) => updateField('eWasteKg', v)}
+              onChange={(v) => updateOptionalField('waterPaperWaste', 'eWasteKg', v)}
               unit="kg/yr"
               placeholder="e.g. 2500"
               hint="EF: 1.20 kg CO₂e/kg"
@@ -712,7 +755,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             <NumberField
               label="Academic / Research Air Travel"
               value={inputs.airTravelPassengerKm}
-              onChange={(v) => updateField('airTravelPassengerKm', v)}
+              onChange={(v) => updateOptionalField('waterPaperWaste', 'airTravelPassengerKm', v)}
               unit="pkm/yr"
               placeholder="e.g. 180000"
               hint="EF: 0.158 kg CO₂e/pkm"
@@ -722,7 +765,8 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
 
         <OptionalAccordion
           title="Green Offsets (Subtracted from Gross Emissions)"
-          subtitle={`Total Offset: -${fmt(result.greenOffsets)} kg CO₂e/yr`}
+          subtitle={`-${fmt(result.greenOffsets)} kg CO₂e/yr`}
+          subtitleColor="teal"
           enabled={inputs.enabledSections.greenOffsets}
           isOpen={openAccordions.greenOffsets}
           onToggleEnabled={() => toggleSectionEnabled('greenOffsets')}
@@ -767,9 +811,9 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
       </div>
 
       {/* STEP 2 ACTION BAR: Mathematical Analysis & AI Agent */}
-      <div className="bg-[var(--bg-subtle)] border border-[var(--border-warm)] rounded-[12px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[var(--bg-subtle)] border border-[var(--border-warm)] rounded-[16px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold text-[var(--text-main)]">
+          <h2 className="font-display text-base font-semibold text-[var(--text-main)]">
             Next: View Results &amp; Recommendations
           </h2>
           <p className="text-xs text-[var(--text-muted)] mt-0.5">
@@ -782,9 +826,9 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           <button
             type="button"
             onClick={handleOpenMathAnalysis}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--bg-card)] hover:bg-[var(--bg-muted)] text-[var(--text-main)] border border-[var(--border-warm)] rounded-[8px] text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white rounded-[10px] text-sm font-semibold transition-colors cursor-pointer"
           >
-            <BarChart3 className="w-4 h-4 text-[var(--accent-teal)]" />
+            <BarChart3 className="w-4 h-4" />
             <span>
               {showAnalysis ? 'Refresh Mathematical Analysis' : 'View Mathematical Analysis'}
             </span>
@@ -793,7 +837,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           <button
             type="button"
             onClick={onOpenAiReport}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white rounded-[8px] text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--accent-terracotta)] hover:bg-[var(--accent-terracotta-hover)] text-white rounded-[10px] text-sm font-semibold transition-colors cursor-pointer"
           >
             <Bot className="w-4 h-4" />
             <span>Analyze with AI Agent</span>
@@ -801,17 +845,17 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
         </div>
       </div>
 
-      {/* SECTION C: MATHEMATICAL ANALYSIS & CHARTS */}
+      {/* SECTION C: MATHEMATICAL ANALYSIS & CHARTS (Shown when requested or preset loaded) */}
       {showAnalysis && (
         <div ref={analysisRef} className="flex flex-col gap-5 pt-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-[var(--text-main)]">
+            <h2 className="font-display text-2xl font-semibold text-[var(--text-main)]">
               Mathematical Analysis &amp; Visual Breakdown
             </h2>
             <button
               type="button"
               onClick={() => exportCampusCsv(inputs, result)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-card)] hover:bg-[var(--bg-subtle)] text-[var(--text-main)] border border-[var(--border-warm)] rounded-[8px] text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[var(--bg-card)] hover:bg-[var(--bg-subtle)] text-[var(--text-main)] border border-[var(--border-warm)] rounded-[10px] text-xs font-semibold cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export Data (.CSV)</span>
@@ -819,14 +863,14 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           </div>
 
           {/* Primary KPI Card */}
-          <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[12px] p-6">
+          <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--border-warm)]">
               <div>
                 <span className="text-xs font-medium text-[var(--text-muted)]">
                   Net Per-Capita Carbon Footprint
                 </span>
                 <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-4xl font-bold text-[var(--text-main)] tabular-nums">
+                  <span className="font-mono text-4xl font-semibold text-[var(--text-main)] tabular-nums">
                     {fmt(result.perCapita)}
                   </span>
                   <span className="text-sm text-[var(--text-muted)]">
@@ -848,30 +892,30 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
-              <div className="bg-[var(--bg-subtle)] border border-[var(--border-warm)] rounded-[8px] p-3">
+              <div className="bg-[var(--bg-subtle)] border border-[var(--border-warm)] rounded-[12px] p-3">
                 <div className="text-xs text-[var(--text-muted)]">Gross Total</div>
-                <div className="text-base font-semibold text-[var(--text-main)] mt-0.5 tabular-nums">
+                <div className="font-mono text-base font-semibold text-[var(--text-main)] mt-0.5 tabular-nums">
                   {fmt(result.grossEmissions)} kg
                 </div>
               </div>
 
-              <div className="bg-[var(--bg-subtle)] border border-[var(--border-warm)] rounded-[8px] p-3">
-                <div className="text-xs text-[var(--text-muted)]">Green Offsets</div>
-                <div className="text-base font-semibold text-[var(--accent-teal)] mt-0.5 tabular-nums">
+              <div className="bg-[var(--badge-ok-bg)]/50 border border-[var(--badge-ok-border)] rounded-[12px] p-3">
+                <div className="text-xs text-[var(--badge-ok-text)]">Green Offsets</div>
+                <div className="font-mono text-base font-semibold text-[var(--badge-ok-text)] mt-0.5 tabular-nums">
                   -{fmt(result.greenOffsets)} kg
                 </div>
               </div>
 
-              <div className="bg-[var(--bg-subtle)] border border-[var(--border-warm)] rounded-[8px] p-3">
+              <div className="bg-[var(--bg-subtle)] border border-[var(--border-warm)] rounded-[12px] p-3">
                 <div className="text-xs text-[var(--text-muted)]">Net Annual</div>
-                <div className="text-base font-semibold text-[var(--text-main)] mt-0.5 tabular-nums">
+                <div className="font-mono text-base font-semibold text-[var(--text-main)] mt-0.5 tabular-nums">
                   {(result.netEmissions / 1000).toFixed(1)} t ({fmt(result.netEmissions)} kg)
                 </div>
               </div>
 
-              <div className="bg-[var(--bg-subtle)] border border-[var(--border-warm)] rounded-[8px] p-3">
+              <div className="bg-[var(--bg-subtle)] border border-[var(--border-warm)] rounded-[12px] p-3">
                 <div className="text-xs text-[var(--text-muted)]">Water Co-Benefit</div>
-                <div className="text-base font-semibold text-[var(--accent-teal)] mt-0.5 tabular-nums">
+                <div className="font-mono text-base font-semibold text-[var(--accent-teal)] mt-0.5 tabular-nums">
                   {fmt(result.waterCoBenefitLiters)} L/yr
                 </div>
               </div>
@@ -880,10 +924,10 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
             {result.eui !== null && (
               <div className="mt-3 pt-3 border-t border-[var(--border-warm)] flex items-center justify-between text-xs">
                 <span className="text-[var(--text-muted)] flex items-center gap-1.5">
-                  <Info className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+                  <Info className="w-3.5 h-3.5 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
                   Building Energy Use Intensity (EUI)
                 </span>
-                <span className="font-semibold text-[var(--text-main)] tabular-nums">
+                <span className="font-mono font-semibold text-[var(--text-main)] tabular-nums">
                   {result.eui.toFixed(1)} kWh/m²/yr ({result.euiStatus})
                 </span>
               </div>
@@ -891,8 +935,8 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           </div>
 
           {/* Benchmark Gauge */}
-          <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[12px] p-5">
-            <h3 className="text-sm font-semibold text-[var(--text-main)] mb-1">
+          <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-5">
+            <h3 className="font-display text-base font-semibold text-[var(--text-main)] mb-1">
               Net Per-Capita vs. Indian Campus Benchmarks (kg <Co2e />/yr)
             </h3>
             <p className="text-xs text-[var(--text-muted)] mb-3">
@@ -905,7 +949,11 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
                   layout="vertical"
                   margin={{ top: 4, right: 24, left: 10, bottom: 4 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-warm)" horizontal={false} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="var(--border-warm)"
+                    horizontal={false}
+                  />
                   <XAxis type="number" tick={{ fontSize: 11, fill: 'var(--text-muted)' }} />
                   <YAxis
                     type="category"
@@ -917,8 +965,8 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
                     formatter={(val: unknown) => [`${fmt(Number(val))} kg CO₂e/capita`, 'Footprint']}
                     contentStyle={tooltipStyle}
                   />
-                  <ReferenceLine x={1500} stroke="#0D9488" strokeDasharray="4 4" />
-                  <ReferenceLine x={2000} stroke="#DC2626" strokeDasharray="4 4" />
+                  <ReferenceLine x={1500} stroke="#15803D" strokeDasharray="4 4" />
+                  <ReferenceLine x={2000} stroke="#AC3400" strokeDasharray="4 4" />
                   <Bar dataKey="value" radius={[0, 6, 6, 0]} barSize={22}>
                     {gaugeData.map((entry, idx) => (
                       <Cell key={idx} fill={entry.fill} />
@@ -931,8 +979,8 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
 
           {/* Scope Stacked Bar + Sector Donut */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[12px] p-5">
-              <h3 className="text-sm font-semibold text-[var(--text-main)] mb-2">
+            <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-5">
+              <h3 className="font-display text-base font-semibold text-[var(--text-main)] mb-2">
                 Scope 1 / 2 / 3 Breakdown
               </h3>
               <div className="h-[230px] w-full">
@@ -949,12 +997,12 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
                       contentStyle={tooltipStyle}
                     />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey="Scope 1 (Direct)" stackId="a" fill="#D96B27" />
-                    <Bar dataKey="Scope 2 (Grid)" stackId="a" fill="#F59E0B" />
+                    <Bar dataKey="Scope 1 (Direct)" stackId="a" fill="#AC3400" />
+                    <Bar dataKey="Scope 2 (Grid)" stackId="a" fill="#D97706" />
                     <Bar
                       dataKey="Scope 3 (Commute & Waste)"
                       stackId="a"
-                      fill="#0D9488"
+                      fill="#003527"
                       radius={[4, 4, 0, 0]}
                     />
                   </BarChart>
@@ -962,8 +1010,8 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
               </div>
             </div>
 
-            <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[12px] p-5">
-              <h3 className="text-sm font-semibold text-[var(--text-main)] mb-2">
+            <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-5">
+              <h3 className="font-display text-base font-semibold text-[var(--text-main)] mb-2">
                 Sector Share (Gross)
               </h3>
               <div className="h-[230px] w-full">
@@ -1008,6 +1056,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
 interface OptionalAccordionProps {
   title: string;
   subtitle: string;
+  subtitleColor: 'terracotta' | 'teal' | 'muted';
   enabled: boolean;
   isOpen: boolean;
   onToggleEnabled: () => void;
@@ -1019,6 +1068,7 @@ interface OptionalAccordionProps {
 const OptionalAccordion: React.FC<OptionalAccordionProps> = ({
   title,
   subtitle,
+  subtitleColor,
   enabled,
   isOpen,
   onToggleEnabled,
@@ -1026,34 +1076,41 @@ const OptionalAccordion: React.FC<OptionalAccordionProps> = ({
   icon,
   children,
 }) => {
+  const subColorClass =
+    subtitleColor === 'terracotta'
+      ? 'text-[var(--accent-terracotta)]'
+      : subtitleColor === 'teal'
+      ? 'text-[var(--accent-teal)]'
+      : 'text-[var(--text-muted)]';
+
   return (
     <div
-      className={`bg-[var(--bg-card)] border rounded-[10px] transition-colors ${
-        enabled ? 'border-[var(--border-warm)]' : 'border-[var(--border-warm)]/75'
+      className={`bg-[var(--bg-card)] border rounded-[14px] transition-colors ${
+        enabled ? 'border-[var(--border-strong)]' : 'border-[var(--border-warm)]'
       }`}
     >
-      <div className="px-4 py-3 flex items-center justify-between gap-3">
+      <div className="px-5 py-3.5 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={onToggleOpen}
-          className="flex items-center gap-2.5 text-left flex-1 min-w-0 cursor-pointer"
+          className="flex items-center gap-3 text-left flex-1 min-w-0 cursor-pointer"
         >
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-warm)] shrink-0">
             {icon}
           </span>
-          <div className="min-w-0">
-            <div className="text-sm font-semibold text-[var(--text-main)] truncate">{title}</div>
-            <div className="text-xs text-[var(--text-muted)] tabular-nums">{subtitle}</div>
-          </div>
+          <span className="text-sm font-semibold text-[var(--text-main)] truncate">{title}</span>
         </button>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
+          <span className={`font-mono text-xs font-medium tabular-nums ${subColorClass}`}>
+            {subtitle}
+          </span>
           <button
             type="button"
             role="switch"
             aria-checked={enabled}
             onClick={onToggleEnabled}
-            style={{ backgroundColor: enabled ? 'var(--accent-teal)' : 'var(--switch-off)' }}
+            style={{ backgroundColor: enabled ? 'var(--accent-primary)' : 'var(--switch-off)' }}
             className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer"
             title={enabled ? 'Included in calculation' : 'Excluded from calculation'}
           >
@@ -1075,7 +1132,7 @@ const OptionalAccordion: React.FC<OptionalAccordionProps> = ({
       </div>
 
       {isOpen && (
-        <div className="px-4 pb-4 pt-3 border-t border-[var(--border-warm)]">{children}</div>
+        <div className="px-5 pb-5 pt-3 border-t border-[var(--border-warm)]">{children}</div>
       )}
     </div>
   );
