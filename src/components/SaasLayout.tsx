@@ -3,13 +3,13 @@ import {
   ArrowLeft,
   BarChart3,
   BookOpen,
-  Bot,
   Calculator,
   Download,
   Globe2,
   LayoutDashboard,
   Leaf,
   Menu,
+  Sparkles,
   X,
 } from 'lucide-react';
 import type { CampusCalculationResult, CampusInputs } from '../data/campusFactors';
@@ -99,14 +99,28 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => handleNav(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-colors cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-[var(--accent-primary)] text-white shadow-xs'
                     : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-main)]'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="inline-flex items-center gap-3">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{item.label}</span>
+                </span>
+                {item.id === 'dashboard' && hasData && (
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold tabular-nums ${
+                      isActive
+                        ? 'bg-white/20 text-white'
+                        : 'bg-[var(--badge-ok-bg)] text-[var(--badge-ok-text)]'
+                    }`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    {Math.round(result.perCapita).toLocaleString('en-IN')} kg
+                  </span>
+                )}
               </button>
             );
           })}
@@ -117,9 +131,9 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
           <button
             type="button"
             onClick={onOpenAiReport}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium text-[var(--accent-terracotta)] bg-[var(--accent-terracotta-bg)] hover:opacity-90 transition-opacity cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium text-[#1E293B] dark:text-[#95D3BA] bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-600/20 transition-colors cursor-pointer"
           >
-            <Bot className="w-4 h-4 shrink-0" />
+            <Sparkles className="w-4 h-4 shrink-0 text-[#065F5B] dark:text-[#95D3BA]" />
             <span>AI Audit Report</span>
           </button>
 
@@ -163,10 +177,7 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="no-print fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/50"
-            onClick={() => setMobileMenuOpen(false)}
-          />
+          <div className="fixed inset-0 bg-black/50" onClick={() => setMobileMenuOpen(false)} />
           <div className="relative w-72 max-w-[85vw] bg-[var(--bg-card)] h-full border-r border-[var(--border-warm)] flex flex-col z-10">
             <div className="h-16 px-4 border-b border-[var(--border-warm)] flex items-center justify-between">
               <div className="inline-flex items-center gap-2">
@@ -195,14 +206,21 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleNav(item.id)}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium cursor-pointer ${
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-[10px] text-sm font-medium cursor-pointer ${
                       isActive
                         ? 'bg-[var(--accent-primary)] text-white'
                         : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
-                    <span>{item.label}</span>
+                    <span className="inline-flex items-center gap-3">
+                      <Icon className="w-4 h-4" />
+                      <span>{item.label}</span>
+                    </span>
+                    {item.id === 'dashboard' && hasData && (
+                      <span className="px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 tabular-nums">
+                        {Math.round(result.perCapita).toLocaleString('en-IN')} kg
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -213,9 +231,9 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
                   setMobileMenuOpen(false);
                   onOpenAiReport();
                 }}
-                className="mt-2 w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium text-[var(--accent-terracotta)] bg-[var(--accent-terracotta-bg)] cursor-pointer"
+                className="mt-2 w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium text-[#1E293B] dark:text-[#95D3BA] bg-emerald-500/10 border border-emerald-600/20 cursor-pointer"
               >
-                <Bot className="w-4 h-4" />
+                <Sparkles className="w-4 h-4" />
                 <span>AI Audit Report</span>
               </button>
             </nav>
@@ -262,9 +280,18 @@ export const SaasLayout: React.FC<SaasLayoutProps> = ({
             <button
               type="button"
               onClick={onOpenAiReport}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[var(--accent-terracotta)] hover:bg-[var(--accent-terracotta-hover)] text-white text-xs font-semibold transition-colors cursor-pointer"
+              title={
+                hasData
+                  ? 'Generate AI Sustainability Audit Report'
+                  : 'Enter campus data or load a sample first'
+              }
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-xs font-semibold transition-colors cursor-pointer ${
+                hasData
+                  ? 'bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#064E3B] dark:hover:bg-[#047857] text-white shadow-xs'
+                  : 'bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] text-[var(--text-muted)] border border-[var(--border-warm)]'
+              }`}
             >
-              <Bot className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5" />
               <span>Analyze with AI</span>
             </button>
           </div>

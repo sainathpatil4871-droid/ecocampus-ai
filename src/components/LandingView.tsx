@@ -91,7 +91,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Benchmark Progress Bar */}
+        {/* Benchmark Progress Bar (0 to 2,000 kg scale: 1,420 = 71%, 1,500 target = 75%) */}
         <div className="py-6 border-b border-[var(--border-warm)]">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
             <span className="font-medium text-[var(--text-main)]">
@@ -101,16 +101,27 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
               1,420 / 1,500 kg <Co2e /> target · 2,000 kg national ref
             </span>
           </div>
-          <div className="w-full h-2.5 bg-[var(--bg-muted)] rounded-full overflow-hidden">
+          <div className="relative w-full h-2.5 bg-[var(--bg-muted)] rounded-full overflow-visible">
             <div
               className="h-full bg-[var(--accent-primary)] dark:bg-[var(--accent-teal)] rounded-full"
               style={{ width: '71%' }}
             />
+            {/* 1,500 kg Target Tick Mark at exact 75% (1500 / 2000) */}
+            <div
+              className="absolute -top-1 -bottom-1 w-0.5 bg-[var(--text-main)]/60"
+              style={{ left: '75%' }}
+              title="1,500 kg Low-Carbon Target (75% of 2,000 kg national ref)"
+            />
           </div>
-          <div className="flex justify-between text-[11px] text-[var(--text-muted)] mt-2 tabular-nums">
-            <span>0 kg (Net-Zero)</span>
-            <span className="font-semibold text-[var(--text-main)]">1,500 kg Low-Carbon Target</span>
-            <span>2,000 kg National Reference</span>
+          <div className="relative h-5 mt-2 text-[11px] text-[var(--text-muted)] tabular-nums">
+            <span className="absolute left-0">0 kg (Net-Zero)</span>
+            <span
+              className="absolute -translate-x-1/2 font-semibold text-[var(--text-main)] whitespace-nowrap"
+              style={{ left: '75%' }}
+            >
+              1,500 kg Target
+            </span>
+            <span className="absolute right-0">2,000 kg Ref</span>
           </div>
         </div>
 
@@ -238,7 +249,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
             </button>
           </div>
 
-          <div className="flex-1 bg-[var(--accent-terracotta-bg)] border border-[var(--accent-terracotta)]/25 rounded-[16px] p-6 flex flex-col justify-between gap-4">
+          <div className="flex-1 bg-emerald-500/8 border border-emerald-600/25 rounded-[16px] p-6 flex flex-col justify-between gap-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-[var(--text-main)]">
@@ -249,12 +260,12 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
                   to all 17 UN SDGs.
                 </p>
               </div>
-              <Bot className="w-5 h-5 text-[var(--accent-terracotta)] shrink-0" />
+              <Bot className="w-5 h-5 text-[var(--accent-primary)] dark:text-[var(--accent-teal)] shrink-0" />
             </div>
             <button
               type="button"
               onClick={() => onNavigate('dashboard')}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-terracotta)] hover:underline cursor-pointer self-start"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] dark:text-[var(--accent-teal)] hover:underline cursor-pointer self-start"
             >
               <span>View AI Recommendations</span>
               <ArrowRight className="w-3.5 h-3.5" />

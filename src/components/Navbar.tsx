@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calculator, Leaf } from 'lucide-react';
+import { LayoutGrid, Leaf } from 'lucide-react';
 import { ThemeToggle, type ThemeMode } from './ThemeToggle';
 
 export type AppTab =
@@ -47,10 +47,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </span>
         </button>
 
-        {/* Center Links */}
+        {/* Center Links (no active pill on landing page) */}
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1.5">
           {NAV_LINKS.map((link) => {
-            const isActive = activeTab === link.id;
+            const isActive = activeTab !== 'landing' && activeTab === link.id;
             return (
               <button
                 key={link.id}
@@ -68,16 +68,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* Right Controls */}
+        {/* Right Controls: Outlined "Open Workspace" so Hero CTA remains primary */}
         <div className="flex items-center gap-2.5">
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <button
             type="button"
             onClick={() => onNavigate('dashboard')}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white rounded-[10px] text-sm font-semibold transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[var(--bg-card)] hover:bg-[var(--bg-subtle)] text-[var(--text-main)] border border-[var(--border-strong)] rounded-[10px] text-sm font-semibold transition-colors cursor-pointer"
           >
-            <Calculator className="w-4 h-4" />
-            <span>Launch Calculator</span>
+            <LayoutGrid className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
+            <span>Open Workspace</span>
           </button>
         </div>
       </div>
@@ -85,7 +85,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Nav Strip */}
       <div className="md:hidden border-t border-[var(--border-warm)] px-4 py-2 flex items-center gap-2 overflow-x-auto">
         {NAV_LINKS.map((link) => {
-          const isActive = activeTab === link.id;
+          const isActive = activeTab !== 'landing' && activeTab === link.id;
           return (
             <button
               key={link.id}

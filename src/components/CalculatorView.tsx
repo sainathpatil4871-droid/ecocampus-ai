@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
-  Bot,
   Building2,
   CheckCircle2,
   ChevronDown,
@@ -79,7 +78,7 @@ const NumberField: React.FC<NumberFieldProps> = ({
       <div className="flex items-center justify-between gap-2">
         <label className="text-xs font-semibold text-[var(--text-main)]">
           {label}
-          {required && <span className="text-[var(--accent-terracotta)] ml-0.5">*</span>}
+          {required && <span className="text-[#AC3400] dark:text-[#FFB59D] ml-0.5">*</span>}
         </label>
         {unit && <span className="font-mono text-[11px] text-[var(--text-muted)]">{unit}</span>}
       </div>
@@ -98,7 +97,7 @@ const NumberField: React.FC<NumberFieldProps> = ({
           const parsed = parseFloat(raw);
           onChange(Number.isNaN(parsed) ? null : Math.max(0, parsed));
         }}
-        className="w-full rounded-[10px] border border-[var(--border-warm)] px-3 py-2 font-mono text-sm text-[var(--text-main)] placeholder:text-[var(--text-placeholder)] bg-[var(--bg-subtle)] focus:bg-[var(--bg-card)] transition-colors focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/15 tabular-nums"
+        className="w-full rounded-[10px] border border-[#CBD5E1] dark:border-[var(--border-strong)] px-3 py-2 font-mono text-sm text-[var(--text-main)] placeholder:text-[var(--text-placeholder)] bg-white dark:bg-[var(--bg-card)] transition-colors focus:outline-none focus:border-[#003527] dark:focus:border-[#95D3BA] focus:ring-2 focus:ring-[#003527]/20 dark:focus:ring-[#95D3BA]/20 tabular-nums"
       />
       {hint && <span className="text-[11px] text-[var(--text-muted)]">{hint}</span>}
     </div>
@@ -170,7 +169,6 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
   const handleLoadPreset = (presetId: string, presetInputs: CampusInputs) => {
     setActivePresetId(presetId);
     onChange({ ...presetInputs, campusName: inputs.campusName });
-    setShowAnalysis(true);
   };
 
   const handleClearAll = () => {
@@ -186,6 +184,8 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
     }, 60);
   };
 
+  const hasData = result.grossEmissions > 0 || result.greenOffsets > 0;
+
   // Charts Data
   const scopeChartData = [
     {
@@ -197,7 +197,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
   ];
 
   const sectorDonutData = [
-    { name: 'Energy & Fleet', value: Math.round(result.sectorTotals.energy), color: '#AC3400' },
+    { name: 'Energy & Fleet', value: Math.round(result.sectorTotals.energy), color: '#1E293B' },
     {
       name: 'HVAC Refrigerants',
       value: Math.round(result.sectorTotals.refrigerants),
@@ -216,7 +216,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
           ? '#064E3B'
           : result.compliance.level === 'moderate'
           ? '#D97706'
-          : '#AC3400',
+          : '#DC2626',
     },
     {
       name: 'Low-Carbon Target',
@@ -226,16 +226,25 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
     {
       name: 'India National Avg',
       value: BENCHMARKS.NATIONAL_PER_CAPITA_KG,
-      fill: '#B45309',
+      fill: '#64748B',
     },
   ];
 
-  const badgeStyle =
-    result.compliance.level === 'compliant'
-      ? 'bg-[var(--badge-ok-bg)] text-[var(--badge-ok-text)] border-[var(--badge-ok-border)]'
-      : result.compliance.level === 'moderate'
-      ? 'bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)] border-[var(--badge-warn-border)]'
-      : 'bg-[var(--badge-err-bg)] text-[var(--badge-err-text)] border-[var(--badge-err-border)]';
+  const badgeStyle = !hasData
+    ? 'bg-[var(--bg-subtle)] text-[var(--text-muted)] border-[var(--border-warm)]'
+    : result.compliance.level === 'compliant'
+    ? 'bg-[var(--badge-ok-bg)] text-[var(--badge-ok-text)] border-[var(--badge-ok-border)]'
+    : result.compliance.level === 'moderate'
+    ? 'bg-[var(--badge-warn-bg)] text-[var(--badge-warn-text)] border-[var(--badge-warn-border)]'
+    : 'bg-[var(--badge-err-bg)] text-[var(--badge-err-text)] border-[var(--badge-err-border)]';
+
+  const statusShortLabel = !hasData
+    ? 'Awaiting Data'
+    : result.compliance.level === 'compliant'
+    ? 'Low-Carbon'
+    : result.compliance.level === 'moderate'
+    ? 'Moderate'
+    : 'High';
 
   const lpgCylindersValue =
     inputs.lpgKg === null
@@ -251,7 +260,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
   };
 
   return (
-    <div className="max-w-[920px] mx-auto px-4 sm:px-8 py-8 flex flex-col gap-6">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-8 pt-8 pb-12 scroll-mt-20 flex flex-col gap-6">
       {/* Header + Sample Dataset Loader */}
       <div className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-5 sm:p-6 flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -260,7 +269,8 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
               Campus Carbon Calculator
             </h1>
             <p className="text-sm text-[var(--text-muted)] mt-0.5">
-              Enter your campus numbers below, or load a sample dataset to explore.
+              Enter your campus numbers below (Scope 1 → Scope 2 → Scope 3), or load a sample
+              dataset.
             </p>
           </div>
           <button
@@ -275,7 +285,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
 
         <div className="pt-3 border-t border-[var(--border-warm)] flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-[var(--text-muted)] mr-1">
-            Load Sample Dataset:
+            Sample Presets:
           </span>
           {CAMPUS_PRESETS.map((preset) => {
             const isSelected = activePresetId === preset.id;
@@ -291,11 +301,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
                     : 'border-[var(--border-warm)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] text-[var(--text-main)]'
                 }`}
               >
-                <Sparkles
-                  className={`w-3.5 h-3.5 ${
-                    isSelected ? 'text-white' : 'text-[var(--accent-terracotta)]'
-                  }`}
-                />
+                <Sparkles className="w-3.5 h-3.5" />
                 <span>{preset.name}</span>
               </button>
             );
@@ -303,551 +309,644 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
         </div>
       </div>
 
-      {/* SECTION A: COMPULSORY CORE FACTORS */}
-      <section className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-5 sm:p-6 flex flex-col gap-5">
-        <div className="flex items-center justify-between border-b border-[var(--border-warm)] pb-3">
-          <div>
-            <span className="text-xs font-semibold text-[var(--accent-terracotta)]">
-              Required Inputs
-            </span>
-            <h2 className="font-display text-lg font-semibold text-[var(--text-main)]">
-              Compulsory Core Factors
-            </h2>
-          </div>
-          <span className="font-mono text-xs px-2.5 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-warm)] text-[var(--text-muted)]">
-            Marked with *
-          </span>
-        </div>
-
-        {/* 1. Campus Profile */}
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              1. Campus Profile
-            </h3>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <label className="text-xs font-semibold text-[var(--text-main)]">Campus Name</label>
-                <span className="font-mono text-[11px] text-[var(--text-muted)]">Optional</span>
+      {/* TWO-COLUMN DESKTOP LAYOUT (~70% Form Left | ~30% Sticky Live Carbon Summary Right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN (~70%): Form Inputs */}
+        <div className="lg:col-span-8 flex flex-col gap-6 pt-1">
+          {/* SECTION A: COMPULSORY CORE FACTORS (Scope 1 -> Scope 2 -> Scope 3) */}
+          <section className="bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-5 sm:p-6 flex flex-col gap-5">
+            <div className="flex items-center justify-between border-b border-[var(--border-warm)] pb-3">
+              <div>
+                <span className="text-xs font-semibold text-[var(--accent-teal)]">
+                  Required Inputs
+                </span>
+                <h2 className="font-display text-lg font-semibold text-[var(--text-main)]">
+                  Compulsory Core Factors
+                </h2>
               </div>
-              <input
-                type="text"
-                value={inputs.campusName ?? ''}
-                onChange={(e) => updateField('campusName', e.target.value)}
-                placeholder="Enter campus name"
-                className="w-full rounded-[10px] border border-[var(--border-warm)] px-3 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-placeholder)] bg-[var(--bg-subtle)] focus:bg-[var(--bg-card)] transition-colors focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/15"
-              />
-              <span className="text-[11px] text-[var(--text-muted)]">
-                Shown on dashboard &amp; PDF
+              <span className="font-mono text-xs px-2.5 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-warm)] text-[var(--text-muted)]">
+                Marked with *
               </span>
             </div>
-            <NumberField
-              label="Total Campus Headcount"
-              value={inputs.headcount}
-              onChange={(v) => updateField('headcount', v)}
-              unit="people"
-              placeholder="e.g. 2000"
-              required
-              min={1}
-              hint="Students + Faculty + Staff"
-            />
-            <NumberField
-              label="Active Academic Days / Year"
-              value={inputs.activeDays}
-              onChange={(v) => updateField('activeDays', v)}
-              unit="days/yr"
-              placeholder="e.g. 220"
-              required
-              min={1}
-              hint="Typically 220 days/yr"
-            />
-          </div>
-        </div>
 
-        {/* 2. Scope 2 — Grid Electricity */}
-        <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-warm)]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                2. Scope 2 — Grid Electricity
-              </h3>
+            {/* 1. Campus Profile */}
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  1. Campus Profile
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-semibold text-[var(--text-main)]">
+                      Campus Name
+                    </label>
+                    <span className="font-mono text-[11px] text-[var(--text-muted)]">Optional</span>
+                  </div>
+                  <input
+                    type="text"
+                    value={inputs.campusName ?? ''}
+                    onChange={(e) => updateField('campusName', e.target.value)}
+                    placeholder="Enter campus name"
+                    className="w-full rounded-[10px] border border-[#CBD5E1] dark:border-[var(--border-strong)] px-3 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-placeholder)] bg-white dark:bg-[var(--bg-card)] transition-colors focus:outline-none focus:border-[#003527] dark:focus:border-[#95D3BA] focus:ring-2 focus:ring-[#003527]/20 dark:focus:ring-[#95D3BA]/20"
+                  />
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    Shown on dashboard &amp; PDF
+                  </span>
+                </div>
+                <NumberField
+                  label="Total Campus Headcount"
+                  value={inputs.headcount}
+                  onChange={(v) => updateField('headcount', v)}
+                  unit="people"
+                  placeholder="e.g. 2000"
+                  required
+                  min={1}
+                  hint="Students + Faculty + Staff"
+                />
+                <NumberField
+                  label="Active Academic Days / Year"
+                  value={inputs.activeDays}
+                  onChange={(v) => updateField('activeDays', v)}
+                  unit="days/yr"
+                  placeholder="e.g. 220"
+                  required
+                  min={1}
+                  hint="Typically 220 days/yr"
+                />
+              </div>
             </div>
-            <span className="font-mono text-xs text-[var(--accent-teal)] font-medium">
-              0.675 kg <Co2 />/kWh
-            </span>
-          </div>
-          <NumberField
-            label="Annual Grid Electricity Consumption"
-            value={inputs.gridElectricityKwh}
-            onChange={(v) => updateField('gridElectricityKwh', v)}
-            unit="kWh/yr"
-            placeholder="e.g. 2400000"
-            required
-            hint="CEA India CO₂ Baseline Database"
-          />
-        </div>
 
-        {/* 3. Scope 1 — Primary Direct Fuels */}
-        <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-warm)]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Flame className="w-4 h-4 text-[var(--accent-terracotta)]" />
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                3. Scope 1 — Primary Direct Fuels
-              </h3>
-            </div>
-            <div className="inline-flex rounded-[8px] border border-[var(--border-warm)] overflow-hidden text-[11px] font-semibold">
-              <button
-                type="button"
-                onClick={() => setLpgMode('kg')}
-                className={`px-2.5 py-0.5 cursor-pointer ${
-                  lpgMode === 'kg'
-                    ? 'bg-[var(--accent-primary)] text-white'
-                    : 'bg-[var(--bg-card)] text-[var(--text-muted)]'
-                }`}
-              >
-                kg/yr
-              </button>
-              <button
-                type="button"
-                onClick={() => setLpgMode('cylinders')}
-                className={`px-2.5 py-0.5 cursor-pointer ${
-                  lpgMode === 'cylinders'
-                    ? 'bg-[var(--accent-primary)] text-white'
-                    : 'bg-[var(--bg-card)] text-[var(--text-muted)]'
-                }`}
-              >
-                14.2 kg cyl
-              </button>
-            </div>
-          </div>
+            {/* 2. Primary Direct Fuels (Scope 1) */}
+            <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-warm)]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    2. Primary Direct Fuels
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-warm)] font-mono text-[10px] font-semibold text-[var(--text-main)]">
+                    Scope 1
+                  </span>
+                </div>
+                <div className="inline-flex rounded-[8px] border border-[var(--border-warm)] overflow-hidden text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setLpgMode('kg')}
+                    className={`px-2.5 py-0.5 cursor-pointer ${
+                      lpgMode === 'kg'
+                        ? 'bg-[var(--accent-primary)] text-white'
+                        : 'bg-[var(--bg-card)] text-[var(--text-muted)]'
+                    }`}
+                  >
+                    kg/yr
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLpgMode('cylinders')}
+                    className={`px-2.5 py-0.5 cursor-pointer ${
+                      lpgMode === 'cylinders'
+                        ? 'bg-[var(--accent-primary)] text-white'
+                        : 'bg-[var(--bg-card)] text-[var(--text-muted)]'
+                    }`}
+                  >
+                    14.2 kg cyl
+                  </button>
+                </div>
+              </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {lpgMode === 'kg' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {lpgMode === 'kg' ? (
+                  <NumberField
+                    label="Hostel / Canteen LPG Usage"
+                    value={inputs.lpgKg}
+                    onChange={(v) => updateField('lpgKg', v)}
+                    unit="kg/yr"
+                    placeholder="e.g. 36000"
+                    required
+                    hint={
+                      inputs.lpgKg
+                        ? `2.983 kg CO₂/kg (≈ ${Math.round(
+                            inputs.lpgKg / EMISSION_FACTORS.LPG_CYLINDER_KG
+                          )} cylinders)`
+                        : 'EF: 2.983 kg CO₂/kg'
+                    }
+                  />
+                ) : (
+                  <NumberField
+                    label="Hostel / Canteen LPG Cylinders"
+                    value={lpgCylindersValue}
+                    onChange={(cyl) =>
+                      updateField(
+                        'lpgKg',
+                        cyl === null
+                          ? null
+                          : Number((cyl * EMISSION_FACTORS.LPG_CYLINDER_KG).toFixed(2))
+                      )
+                    }
+                    unit="cyl/yr"
+                    placeholder="e.g. 2535"
+                    required
+                    step={1}
+                    hint={
+                      inputs.lpgKg
+                        ? `42.36 kg CO₂/cyl (${Math.round(inputs.lpgKg)} kg/yr)`
+                        : 'EF: 42.36 kg CO₂/cyl'
+                    }
+                  />
+                )}
+                <NumberField
+                  label="DG Set / Backup Generator Diesel"
+                  value={inputs.dgDieselL}
+                  onChange={(v) => updateField('dgDieselL', v)}
+                  unit="L/yr"
+                  placeholder="e.g. 18000"
+                  required
+                  hint="EF: 2.68 kg CO₂/L"
+                />
+              </div>
+            </div>
+
+            {/* 3. Grid Electricity (Scope 2) */}
+            <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-warm)]">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    3. Grid Electricity
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-warm)] font-mono text-[10px] font-semibold text-[var(--text-main)]">
+                    Scope 2
+                  </span>
+                </div>
+                <span className="font-mono text-xs text-[var(--accent-teal)] font-medium">
+                  0.675 kg <Co2 />/kWh
+                </span>
+              </div>
               <NumberField
-                label="Hostel / Canteen LPG Usage"
-                value={inputs.lpgKg}
-                onChange={(v) => updateField('lpgKg', v)}
+                label="Annual Grid Electricity Consumption"
+                value={inputs.gridElectricityKwh}
+                onChange={(v) => updateField('gridElectricityKwh', v)}
+                unit="kWh/yr"
+                placeholder="e.g. 2400000"
+                required
+                hint="CEA India CO₂ Baseline Database"
+              />
+            </div>
+
+            {/* 4. Daily Student & Staff Commute (Scope 3) */}
+            <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-warm)]">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <TrainFront className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    4. Daily Commute (Avg Round-Trip)
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-warm)] font-mono text-[10px] font-semibold text-[var(--text-main)]">
+                    Scope 3
+                  </span>
+                </div>
+                <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
+                  × {inputs.activeDays ?? 220} days/yr
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <NumberField
+                  label="Petrol Two-Wheeler"
+                  value={inputs.commutePetrolTwoWheelerKmDay}
+                  onChange={(v) => updateField('commutePetrolTwoWheelerKmDay', v)}
+                  unit="km/day"
+                  placeholder="e.g. 11000"
+                  required
+                  hint="EF: 0.038 kg CO₂/km"
+                />
+                <NumberField
+                  label="Petrol Car"
+                  value={inputs.commutePetrolCarKmDay}
+                  onChange={(v) => updateField('commutePetrolCarKmDay', v)}
+                  unit="km/day"
+                  placeholder="e.g. 1800"
+                  required
+                  hint="EF: 0.154 kg CO₂/km"
+                />
+                <NumberField
+                  label="Diesel Car"
+                  value={inputs.commuteDieselCarKmDay}
+                  onChange={(v) => updateField('commuteDieselCarKmDay', v)}
+                  unit="km/day"
+                  placeholder="e.g. 900"
+                  required
+                  hint="EF: 0.149 kg CO₂/km"
+                />
+                <NumberField
+                  label="Public / City Bus"
+                  value={inputs.commutePublicBusKmDay}
+                  onChange={(v) => updateField('commutePublicBusKmDay', v)}
+                  unit="pkm/day"
+                  placeholder="e.g. 14000"
+                  required
+                  hint="EF: 0.028 kg CO₂/pkm"
+                />
+                <NumberField
+                  label="Metro / Electric Rail"
+                  value={inputs.commuteMetroRailKmDay}
+                  onChange={(v) => updateField('commuteMetroRailKmDay', v)}
+                  unit="pkm/day"
+                  placeholder="e.g. 8000"
+                  required
+                  hint="EF: 0.014 kg CO₂/pkm"
+                />
+                <NumberField
+                  label="Walking / Cycling"
+                  value={inputs.commuteWalkingCyclingKmDay}
+                  onChange={(v) => updateField('commuteWalkingCyclingKmDay', v)}
+                  unit="km/day"
+                  placeholder="e.g. 6000"
+                  required
+                  hint="EF: 0.000 kg CO₂/km"
+                />
+              </div>
+            </div>
+
+            {/* 5. Solid Waste (Scope 3) */}
+            <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-warm)]">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    5. Solid Waste (Landfill)
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-warm)] font-mono text-[10px] font-semibold text-[var(--text-main)]">
+                    Scope 3
+                  </span>
+                </div>
+                <span className="font-mono text-xs text-[var(--text-muted)]">
+                  0.52 kg <Co2e />/kg
+                </span>
+              </div>
+              <NumberField
+                label="Unsegregated / Organic Waste Sent to Landfill"
+                value={inputs.solidWasteLandfillKg}
+                onChange={(v) => updateField('solidWasteLandfillKg', v)}
                 unit="kg/yr"
-                placeholder="e.g. 36000"
+                placeholder="e.g. 180000"
                 required
-                hint={
-                  inputs.lpgKg
-                    ? `2.983 kg CO₂/kg (≈ ${Math.round(
-                        inputs.lpgKg / EMISSION_FACTORS.LPG_CYLINDER_KG
-                      )} cylinders)`
-                    : 'EF: 2.983 kg CO₂/kg'
-                }
               />
-            ) : (
-              <NumberField
-                label="Hostel / Canteen LPG Cylinders"
-                value={lpgCylindersValue}
-                onChange={(cyl) =>
-                  updateField(
-                    'lpgKg',
-                    cyl === null
-                      ? null
-                      : Number((cyl * EMISSION_FACTORS.LPG_CYLINDER_KG).toFixed(2))
-                  )
-                }
-                unit="cyl/yr"
-                placeholder="e.g. 2535"
-                required
-                step={1}
-                hint={
-                  inputs.lpgKg
-                    ? `42.36 kg CO₂/cyl (${Math.round(inputs.lpgKg)} kg/yr)`
-                    : 'EF: 42.36 kg CO₂/cyl'
-                }
-              />
-            )}
-            <NumberField
-              label="DG Set / Backup Generator Diesel"
-              value={inputs.dgDieselL}
-              onChange={(v) => updateField('dgDieselL', v)}
-              unit="L/yr"
-              placeholder="e.g. 18000"
-              required
-              hint="EF: 2.68 kg CO₂/L"
-            />
-          </div>
-        </div>
-
-        {/* 4. Scope 3 — Daily Student & Staff Commute */}
-        <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-warm)]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <TrainFront className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                4. Scope 3 — Daily Commute (Avg Round-Trip)
-              </h3>
             </div>
-            <span className="font-mono text-xs text-[var(--text-muted)]">
-              × {inputs.activeDays ?? 220} days/yr
+          </section>
+
+          {/* SECTION B: OPTIONAL ADVANCED FACTORS */}
+          <div className="flex flex-col gap-3">
+            <div className="px-1 flex items-center justify-between">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                Optional Advanced Factors
+              </span>
+              <span className="text-xs text-[var(--text-muted)]">
+                Toggle on to include in calculation
+              </span>
+            </div>
+
+            <OptionalAccordion
+              title="Scope 1 — HVAC / AC Refrigerant Leakage (IPCC AR6)"
+              subtitle={`${fmt(result.breakdown.refrigerants)} kg CO₂e/yr`}
+              subtitleColor="muted"
+              enabled={inputs.enabledSections.refrigerants}
+              isOpen={openAccordions.refrigerants}
+              onToggleEnabled={() => toggleSectionEnabled('refrigerants')}
+              onToggleOpen={() => toggleAccordion('refrigerants')}
+              icon={<Snowflake className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <NumberField
+                  label="R-32 (Split ACs)"
+                  value={inputs.refR32Kg}
+                  onChange={(v) => updateOptionalField('refrigerants', 'refR32Kg', v)}
+                  unit="kg/yr"
+                  placeholder="e.g. 120"
+                  hint="EF: 771 kg CO₂e/kg"
+                />
+                <NumberField
+                  label="R-410A (VRF / Comm.)"
+                  value={inputs.refR410aKg}
+                  onChange={(v) => updateOptionalField('refrigerants', 'refR410aKg', v)}
+                  unit="kg/yr"
+                  placeholder="e.g. 180"
+                  hint="EF: 2,256 kg CO₂e/kg"
+                />
+                <NumberField
+                  label="R-134a (Chillers)"
+                  value={inputs.refR134aKg}
+                  onChange={(v) => updateOptionalField('refrigerants', 'refR134aKg', v)}
+                  unit="kg/yr"
+                  placeholder="e.g. 80"
+                  hint="EF: 1,530 kg CO₂e/kg"
+                />
+              </div>
+            </OptionalAccordion>
+
+            <OptionalAccordion
+              title="Scope 1 — Campus-Owned Fleet"
+              subtitle={`${fmt(result.breakdown.campusFleet)} kg CO₂e/yr`}
+              subtitleColor="muted"
+              enabled={inputs.enabledSections.campusFleet}
+              isOpen={openAccordions.campusFleet}
+              onToggleEnabled={() => toggleSectionEnabled('campusFleet')}
+              onToggleOpen={() => toggleAccordion('campusFleet')}
+              icon={
+                <Flame className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
+              }
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <NumberField
+                  label="Shuttle / College Buses (Diesel)"
+                  value={inputs.fleetDieselBusL}
+                  onChange={(v) => updateOptionalField('campusFleet', 'fleetDieselBusL', v)}
+                  unit="L/yr"
+                  placeholder="e.g. 55000"
+                  hint="EF: 2.68 kg CO₂/L"
+                />
+                <NumberField
+                  label="Admin Petrol Vehicles"
+                  value={inputs.fleetPetrolAdminL}
+                  onChange={(v) => updateOptionalField('campusFleet', 'fleetPetrolAdminL', v)}
+                  unit="L/yr"
+                  placeholder="e.g. 4000"
+                  hint="EF: 2.31 kg CO₂/L"
+                />
+                <NumberField
+                  label="Campus CNG Vehicles"
+                  value={inputs.fleetCngKg}
+                  onChange={(v) => updateOptionalField('campusFleet', 'fleetCngKg', v)}
+                  unit="kg/yr"
+                  placeholder="e.g. 2000"
+                  hint="EF: 2.69 kg CO₂/kg"
+                />
+              </div>
+            </OptionalAccordion>
+
+            <OptionalAccordion
+              title="Scope 3 — Additional Commute Modes (CNG & EVs)"
+              subtitle={`${fmt(result.breakdown.additionalCommute)} kg CO₂e/yr`}
+              subtitleColor="muted"
+              enabled={inputs.enabledSections.additionalCommute}
+              isOpen={openAccordions.additionalCommute}
+              onToggleEnabled={() => toggleSectionEnabled('additionalCommute')}
+              onToggleOpen={() => toggleAccordion('additionalCommute')}
+              icon={<Zap className="w-4 h-4 text-[var(--accent-teal)]" />}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <NumberField
+                  label="CNG Car"
+                  value={inputs.commuteCngCarKmDay}
+                  onChange={(v) => updateOptionalField('additionalCommute', 'commuteCngCarKmDay', v)}
+                  unit="km/day"
+                  placeholder="e.g. 1200"
+                  hint="EF: 0.112 kg CO₂/km"
+                />
+                <NumberField
+                  label="E-Scooter / EV 2W"
+                  value={inputs.commuteEvTwoWheelerKmDay}
+                  onChange={(v) =>
+                    updateOptionalField('additionalCommute', 'commuteEvTwoWheelerKmDay', v)
+                  }
+                  unit="km/day"
+                  placeholder="e.g. 4500"
+                  hint="EF: 0.012 kg CO₂/km"
+                />
+                <NumberField
+                  label="EV Four-Wheeler"
+                  value={inputs.commuteEvFourWheelerKmDay}
+                  onChange={(v) =>
+                    updateOptionalField('additionalCommute', 'commuteEvFourWheelerKmDay', v)
+                  }
+                  unit="km/day"
+                  placeholder="e.g. 800"
+                  hint="EF: 0.045 kg CO₂/km"
+                />
+              </div>
+            </OptionalAccordion>
+
+            <OptionalAccordion
+              title="Scope 3 — Water, Paper, E-Waste, Air Travel & EUI"
+              subtitle={`${fmt(result.breakdown.waterPaperWaste)} kg CO₂e/yr`}
+              subtitleColor="muted"
+              enabled={inputs.enabledSections.waterPaperWaste}
+              isOpen={openAccordions.waterPaperWaste}
+              onToggleEnabled={() => toggleSectionEnabled('waterPaperWaste')}
+              onToggleOpen={() => toggleAccordion('waterPaperWaste')}
+              icon={<Droplets className="w-4 h-4 text-[var(--accent-teal)]" />}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <NumberField
+                  label="Built-up Campus Area (for EUI)"
+                  value={inputs.builtUpAreaSqm}
+                  onChange={(v) => updateOptionalField('waterPaperWaste', 'builtUpAreaSqm', v)}
+                  unit="m²"
+                  placeholder="e.g. 24000"
+                  hint="Enables kWh/m²/yr EUI"
+                />
+                <NumberField
+                  label="Municipal Water & Wastewater"
+                  value={inputs.waterWastewaterKl}
+                  onChange={(v) => updateOptionalField('waterPaperWaste', 'waterWastewaterKl', v)}
+                  unit="kL/yr"
+                  placeholder="e.g. 85000"
+                  hint="EF: 0.42 kg CO₂e/kL"
+                />
+                <NumberField
+                  label="Paper (Exams, Printing, Office)"
+                  value={inputs.paperKg}
+                  onChange={(v) => updateOptionalField('waterPaperWaste', 'paperKg', v)}
+                  unit="kg/yr"
+                  placeholder="e.g. 18000"
+                  hint="1 ream A4 ≈ 2.5 kg · EF: 0.95"
+                />
+                <NumberField
+                  label="Dry Plastic / Packaging Waste"
+                  value={inputs.dryPlasticWasteKg}
+                  onChange={(v) => updateOptionalField('waterPaperWaste', 'dryPlasticWasteKg', v)}
+                  unit="kg/yr"
+                  placeholder="e.g. 14000"
+                  hint="EF: 0.48 kg CO₂e/kg"
+                />
+                <NumberField
+                  label="E-Waste (Lab PCs / Peripherals)"
+                  value={inputs.eWasteKg}
+                  onChange={(v) => updateOptionalField('waterPaperWaste', 'eWasteKg', v)}
+                  unit="kg/yr"
+                  placeholder="e.g. 2500"
+                  hint="EF: 1.20 kg CO₂e/kg"
+                />
+                <NumberField
+                  label="Academic / Research Air Travel"
+                  value={inputs.airTravelPassengerKm}
+                  onChange={(v) =>
+                    updateOptionalField('waterPaperWaste', 'airTravelPassengerKm', v)
+                  }
+                  unit="pkm/yr"
+                  placeholder="e.g. 180000"
+                  hint="EF: 0.158 kg CO₂e/pkm"
+                />
+              </div>
+            </OptionalAccordion>
+
+            <OptionalAccordion
+              title="Green Offsets (Subtracted from Gross Emissions)"
+              subtitle={`-${fmt(result.greenOffsets)} kg CO₂e/yr`}
+              subtitleColor="teal"
+              enabled={inputs.enabledSections.greenOffsets}
+              isOpen={openAccordions.greenOffsets}
+              onToggleEnabled={() => toggleSectionEnabled('greenOffsets')}
+              onToggleOpen={() => toggleAccordion('greenOffsets')}
+              icon={<Trees className="w-4 h-4 text-[var(--accent-teal)]" />}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <NumberField
+                  label="On-Campus Rooftop Solar Generation"
+                  value={inputs.rooftopSolarKwh}
+                  onChange={(v) => updateOptionalField('greenOffsets', 'rooftopSolarKwh', v)}
+                  unit="kWh/yr"
+                  placeholder="e.g. 220000"
+                  hint="Offset: -0.675 kg CO₂/kWh"
+                />
+                <NumberField
+                  label="Solar Water Heaters Saved"
+                  value={inputs.solarWaterHeaterKwhEq}
+                  onChange={(v) => updateOptionalField('greenOffsets', 'solarWaterHeaterKwhEq', v)}
+                  unit="kWh eq/yr"
+                  placeholder="e.g. 28000"
+                  hint="Offset: -0.675 kg CO₂/kWh"
+                />
+                <NumberField
+                  label="Biogas / Wet-Waste Composting"
+                  value={inputs.biogasCompostingKg}
+                  onChange={(v) => updateOptionalField('greenOffsets', 'biogasCompostingKg', v)}
+                  unit="kg/yr"
+                  placeholder="e.g. 35000"
+                  hint="Offset: -0.41 kg CO₂e/kg"
+                />
+                <NumberField
+                  label="Campus Mature Tree Canopy"
+                  value={inputs.matureTreesCount}
+                  onChange={(v) => updateOptionalField('greenOffsets', 'matureTreesCount', v)}
+                  unit="trees"
+                  placeholder="e.g. 700"
+                  hint="Offset: -21 kg CO₂/tree/yr"
+                />
+              </div>
+            </OptionalAccordion>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN (~30%): Sticky Live Carbon Summary Panel */}
+        <aside className="lg:col-span-4 lg:sticky lg:top-24 bg-[var(--bg-card)] border border-[var(--border-warm)] rounded-[16px] p-5 sm:p-6 shadow-[0_8px_24px_-6px_rgba(6,78,59,0.06)] flex flex-col gap-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              Live Carbon Summary
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold ${badgeStyle}`}
+            >
+              {hasData &&
+                (result.compliance.level === 'compliant' ? (
+                  <CheckCircle2 className="w-3 h-3" />
+                ) : (
+                  <AlertTriangle className="w-3 h-3" />
+                ))}
+              <span>{statusShortLabel}</span>
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <NumberField
-              label="Petrol Two-Wheeler"
-              value={inputs.commutePetrolTwoWheelerKmDay}
-              onChange={(v) => updateField('commutePetrolTwoWheelerKmDay', v)}
-              unit="km/day"
-              placeholder="e.g. 11000"
-              required
-              hint="EF: 0.038 kg CO₂/km"
-            />
-            <NumberField
-              label="Petrol Car"
-              value={inputs.commutePetrolCarKmDay}
-              onChange={(v) => updateField('commutePetrolCarKmDay', v)}
-              unit="km/day"
-              placeholder="e.g. 1800"
-              required
-              hint="EF: 0.154 kg CO₂/km"
-            />
-            <NumberField
-              label="Diesel Car"
-              value={inputs.commuteDieselCarKmDay}
-              onChange={(v) => updateField('commuteDieselCarKmDay', v)}
-              unit="km/day"
-              placeholder="e.g. 900"
-              required
-              hint="EF: 0.149 kg CO₂/km"
-            />
-            <NumberField
-              label="Public / City Bus"
-              value={inputs.commutePublicBusKmDay}
-              onChange={(v) => updateField('commutePublicBusKmDay', v)}
-              unit="pkm/day"
-              placeholder="e.g. 14000"
-              required
-              hint="EF: 0.028 kg CO₂/pkm"
-            />
-            <NumberField
-              label="Metro / Electric Rail"
-              value={inputs.commuteMetroRailKmDay}
-              onChange={(v) => updateField('commuteMetroRailKmDay', v)}
-              unit="pkm/day"
-              placeholder="e.g. 8000"
-              required
-              hint="EF: 0.014 kg CO₂/pkm"
-            />
-            <NumberField
-              label="Walking / Cycling"
-              value={inputs.commuteWalkingCyclingKmDay}
-              onChange={(v) => updateField('commuteWalkingCyclingKmDay', v)}
-              unit="km/day"
-              placeholder="e.g. 6000"
-              required
-              hint="EF: 0.000 kg CO₂/km"
-            />
-          </div>
-        </div>
 
-        {/* 5. Scope 3 — Solid Waste (Landfill) */}
-        <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-warm)]">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              5. Scope 3 — Solid Waste (Landfill)
-            </h3>
-            <span className="font-mono text-xs text-[var(--text-muted)]">
-              0.52 kg <Co2e />/kg
-            </span>
-          </div>
-          <NumberField
-            label="Unsegregated / Organic Waste Sent to Landfill"
-            value={inputs.solidWasteLandfillKg}
-            onChange={(v) => updateField('solidWasteLandfillKg', v)}
-            unit="kg/yr"
-            placeholder="e.g. 180000"
-            required
-          />
-        </div>
-      </section>
-
-      {/* SECTION B: OPTIONAL ADVANCED FACTORS */}
-      <div className="flex flex-col gap-3">
-        <div className="px-1 flex items-center justify-between">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Optional Advanced Factors
-          </span>
-          <span className="text-xs text-[var(--text-muted)]">
-            Toggle on to include in calculation
-          </span>
-        </div>
-
-        <OptionalAccordion
-          title="Scope 1 — HVAC / AC Refrigerant Leakage (IPCC AR6)"
-          subtitle={`${fmt(result.breakdown.refrigerants)} kg CO₂e/yr`}
-          subtitleColor="terracotta"
-          enabled={inputs.enabledSections.refrigerants}
-          isOpen={openAccordions.refrigerants}
-          onToggleEnabled={() => toggleSectionEnabled('refrigerants')}
-          onToggleOpen={() => toggleAccordion('refrigerants')}
-          icon={<Snowflake className="w-4 h-4 text-[var(--accent-terracotta)]" />}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <NumberField
-              label="R-32 (Split ACs)"
-              value={inputs.refR32Kg}
-              onChange={(v) => updateOptionalField('refrigerants', 'refR32Kg', v)}
-              unit="kg/yr"
-              placeholder="e.g. 120"
-              hint="EF: 771 kg CO₂e/kg"
-            />
-            <NumberField
-              label="R-410A (VRF / Comm.)"
-              value={inputs.refR410aKg}
-              onChange={(v) => updateOptionalField('refrigerants', 'refR410aKg', v)}
-              unit="kg/yr"
-              placeholder="e.g. 180"
-              hint="EF: 2,256 kg CO₂e/kg"
-            />
-            <NumberField
-              label="R-134a (Chillers)"
-              value={inputs.refR134aKg}
-              onChange={(v) => updateOptionalField('refrigerants', 'refR134aKg', v)}
-              unit="kg/yr"
-              placeholder="e.g. 80"
-              hint="EF: 1,530 kg CO₂e/kg"
-            />
-          </div>
-        </OptionalAccordion>
-
-        <OptionalAccordion
-          title="Scope 1 — Campus-Owned Fleet"
-          subtitle={`${fmt(result.breakdown.campusFleet)} kg CO₂e/yr`}
-          subtitleColor="muted"
-          enabled={inputs.enabledSections.campusFleet}
-          isOpen={openAccordions.campusFleet}
-          onToggleEnabled={() => toggleSectionEnabled('campusFleet')}
-          onToggleOpen={() => toggleAccordion('campusFleet')}
-          icon={
-            <Flame className="w-4 h-4 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
-          }
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <NumberField
-              label="Shuttle / College Buses (Diesel)"
-              value={inputs.fleetDieselBusL}
-              onChange={(v) => updateOptionalField('campusFleet', 'fleetDieselBusL', v)}
-              unit="L/yr"
-              placeholder="e.g. 55000"
-              hint="EF: 2.68 kg CO₂/L"
-            />
-            <NumberField
-              label="Admin Petrol Vehicles"
-              value={inputs.fleetPetrolAdminL}
-              onChange={(v) => updateOptionalField('campusFleet', 'fleetPetrolAdminL', v)}
-              unit="L/yr"
-              placeholder="e.g. 4000"
-              hint="EF: 2.31 kg CO₂/L"
-            />
-            <NumberField
-              label="Campus CNG Vehicles"
-              value={inputs.fleetCngKg}
-              onChange={(v) => updateOptionalField('campusFleet', 'fleetCngKg', v)}
-              unit="kg/yr"
-              placeholder="e.g. 2000"
-              hint="EF: 2.69 kg CO₂/kg"
-            />
-          </div>
-        </OptionalAccordion>
-
-        <OptionalAccordion
-          title="Scope 3 — Additional Commute Modes (CNG & EVs)"
-          subtitle={`${fmt(result.breakdown.additionalCommute)} kg CO₂e/yr`}
-          subtitleColor="muted"
-          enabled={inputs.enabledSections.additionalCommute}
-          isOpen={openAccordions.additionalCommute}
-          onToggleEnabled={() => toggleSectionEnabled('additionalCommute')}
-          onToggleOpen={() => toggleAccordion('additionalCommute')}
-          icon={<Zap className="w-4 h-4 text-[var(--accent-teal)]" />}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <NumberField
-              label="CNG Car"
-              value={inputs.commuteCngCarKmDay}
-              onChange={(v) => updateOptionalField('additionalCommute', 'commuteCngCarKmDay', v)}
-              unit="km/day"
-              placeholder="e.g. 1200"
-              hint="EF: 0.112 kg CO₂/km"
-            />
-            <NumberField
-              label="E-Scooter / EV 2W"
-              value={inputs.commuteEvTwoWheelerKmDay}
-              onChange={(v) =>
-                updateOptionalField('additionalCommute', 'commuteEvTwoWheelerKmDay', v)
-              }
-              unit="km/day"
-              placeholder="e.g. 4500"
-              hint="EF: 0.012 kg CO₂/km"
-            />
-            <NumberField
-              label="EV Four-Wheeler"
-              value={inputs.commuteEvFourWheelerKmDay}
-              onChange={(v) =>
-                updateOptionalField('additionalCommute', 'commuteEvFourWheelerKmDay', v)
-              }
-              unit="km/day"
-              placeholder="e.g. 800"
-              hint="EF: 0.045 kg CO₂/km"
-            />
-          </div>
-        </OptionalAccordion>
-
-        <OptionalAccordion
-          title="Scope 3 — Water, Paper, E-Waste, Air Travel & EUI"
-          subtitle={`${fmt(result.breakdown.waterPaperWaste)} kg CO₂e/yr`}
-          subtitleColor="muted"
-          enabled={inputs.enabledSections.waterPaperWaste}
-          isOpen={openAccordions.waterPaperWaste}
-          onToggleEnabled={() => toggleSectionEnabled('waterPaperWaste')}
-          onToggleOpen={() => toggleAccordion('waterPaperWaste')}
-          icon={<Droplets className="w-4 h-4 text-[var(--accent-teal)]" />}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <NumberField
-              label="Built-up Campus Area (for EUI)"
-              value={inputs.builtUpAreaSqm}
-              onChange={(v) => updateOptionalField('waterPaperWaste', 'builtUpAreaSqm', v)}
-              unit="m²"
-              placeholder="e.g. 24000"
-              hint="Enables kWh/m²/yr EUI"
-            />
-            <NumberField
-              label="Municipal Water & Wastewater"
-              value={inputs.waterWastewaterKl}
-              onChange={(v) => updateOptionalField('waterPaperWaste', 'waterWastewaterKl', v)}
-              unit="kL/yr"
-              placeholder="e.g. 85000"
-              hint="EF: 0.42 kg CO₂e/kL"
-            />
-            <NumberField
-              label="Paper (Exams, Printing, Office)"
-              value={inputs.paperKg}
-              onChange={(v) => updateOptionalField('waterPaperWaste', 'paperKg', v)}
-              unit="kg/yr"
-              placeholder="e.g. 18000"
-              hint="1 ream A4 ≈ 2.5 kg · EF: 0.95"
-            />
-            <NumberField
-              label="Dry Plastic / Packaging Waste"
-              value={inputs.dryPlasticWasteKg}
-              onChange={(v) => updateOptionalField('waterPaperWaste', 'dryPlasticWasteKg', v)}
-              unit="kg/yr"
-              placeholder="e.g. 14000"
-              hint="EF: 0.48 kg CO₂e/kg"
-            />
-            <NumberField
-              label="E-Waste (Lab PCs / Peripherals)"
-              value={inputs.eWasteKg}
-              onChange={(v) => updateOptionalField('waterPaperWaste', 'eWasteKg', v)}
-              unit="kg/yr"
-              placeholder="e.g. 2500"
-              hint="EF: 1.20 kg CO₂e/kg"
-            />
-            <NumberField
-              label="Academic / Research Air Travel"
-              value={inputs.airTravelPassengerKm}
-              onChange={(v) => updateOptionalField('waterPaperWaste', 'airTravelPassengerKm', v)}
-              unit="pkm/yr"
-              placeholder="e.g. 180000"
-              hint="EF: 0.158 kg CO₂e/pkm"
-            />
-          </div>
-        </OptionalAccordion>
-
-        <OptionalAccordion
-          title="Green Offsets (Subtracted from Gross Emissions)"
-          subtitle={`-${fmt(result.greenOffsets)} kg CO₂e/yr`}
-          subtitleColor="teal"
-          enabled={inputs.enabledSections.greenOffsets}
-          isOpen={openAccordions.greenOffsets}
-          onToggleEnabled={() => toggleSectionEnabled('greenOffsets')}
-          onToggleOpen={() => toggleAccordion('greenOffsets')}
-          icon={<Trees className="w-4 h-4 text-[var(--accent-teal)]" />}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <NumberField
-              label="On-Campus Rooftop Solar Generation"
-              value={inputs.rooftopSolarKwh}
-              onChange={(v) => updateOptionalField('greenOffsets', 'rooftopSolarKwh', v)}
-              unit="kWh/yr"
-              placeholder="e.g. 220000"
-              hint="Offset: -0.675 kg CO₂/kWh"
-            />
-            <NumberField
-              label="Solar Water Heaters Saved"
-              value={inputs.solarWaterHeaterKwhEq}
-              onChange={(v) => updateOptionalField('greenOffsets', 'solarWaterHeaterKwhEq', v)}
-              unit="kWh eq/yr"
-              placeholder="e.g. 28000"
-              hint="Offset: -0.675 kg CO₂/kWh"
-            />
-            <NumberField
-              label="Biogas / Wet-Waste Composting"
-              value={inputs.biogasCompostingKg}
-              onChange={(v) => updateOptionalField('greenOffsets', 'biogasCompostingKg', v)}
-              unit="kg/yr"
-              placeholder="e.g. 35000"
-              hint="Offset: -0.41 kg CO₂e/kg"
-            />
-            <NumberField
-              label="Campus Mature Tree Canopy"
-              value={inputs.matureTreesCount}
-              onChange={(v) => updateOptionalField('greenOffsets', 'matureTreesCount', v)}
-              unit="trees"
-              placeholder="e.g. 700"
-              hint="Offset: -21 kg CO₂/tree/yr"
-            />
-          </div>
-        </OptionalAccordion>
-      </div>
-
-      {/* STEP 2 ACTION BAR: Mathematical Analysis & AI Agent */}
-      <div className="bg-[var(--bg-subtle)] border border-[var(--border-warm)] rounded-[16px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-base font-semibold text-[var(--text-main)]">
-            Next: View Results &amp; Recommendations
-          </h2>
-          <p className="text-xs text-[var(--text-muted)] mt-0.5">
-            Inspect the mathematical breakdown &amp; charts, or run the AI Sustainability Agent for
-            reduction steps.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
+          {/* One-click Sample Campus Preset Button */}
           <button
             type="button"
-            onClick={handleOpenMathAnalysis}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white rounded-[10px] text-sm font-semibold transition-colors cursor-pointer"
+            onClick={() => handleLoadPreset(CAMPUS_PRESETS[0].id, CAMPUS_PRESETS[0].inputs)}
+            className="w-full py-2 px-3 bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] text-[var(--text-main)] border border-[var(--border-warm)] rounded-[10px] text-xs font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
           >
-            <BarChart3 className="w-4 h-4" />
-            <span>
-              {showAnalysis ? 'Refresh Mathematical Analysis' : 'View Mathematical Analysis'}
-            </span>
+            <Sparkles className="w-3.5 h-3.5 text-[var(--accent-primary)] dark:text-[var(--accent-teal)]" />
+            <span>Load Sample Campus</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenAiReport}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--accent-terracotta)] hover:bg-[var(--accent-terracotta-hover)] text-white rounded-[10px] text-sm font-semibold transition-colors cursor-pointer"
-          >
-            <Bot className="w-4 h-4" />
-            <span>Analyze with AI Agent</span>
-          </button>
-        </div>
+          {/* Running Total & Per-Capita */}
+          <div className="pb-4 border-b border-[var(--border-warm)] flex flex-col gap-3">
+            <div>
+              <div className="text-xs text-[var(--text-muted)]">Running Net Total</div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="font-mono text-2xl font-semibold text-[var(--text-main)] tabular-nums">
+                  {(result.netEmissions / 1000).toFixed(1)}
+                </span>
+                <span className="text-xs text-[var(--text-muted)]">
+                  t<Co2e /> / yr
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs text-[var(--text-muted)]">Per-Capita Footprint</div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="font-mono text-3xl font-semibold text-[var(--text-main)] tabular-nums">
+                  {fmt(result.perCapita)}
+                </span>
+                <span className="text-xs text-[var(--text-muted)]">
+                  kg <Co2e /> / capita / yr
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Breakdown Rows */}
+          <div className="flex flex-col gap-2 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-[var(--text-muted)]">Gross Annual</span>
+              <span className="font-mono font-medium text-[var(--text-main)] tabular-nums">
+                {fmt(result.grossEmissions)} kg
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[var(--text-muted)]">Green Offsets</span>
+              <span className="font-mono font-medium text-[var(--accent-teal)] tabular-nums">
+                -{fmt(result.greenOffsets)} kg
+              </span>
+            </div>
+            {result.waterCoBenefitLiters > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--text-muted)]">Water Co-Benefit</span>
+                <span className="font-mono font-medium text-[var(--accent-teal)] tabular-nums">
+                  {fmt(result.waterCoBenefitLiters)} L/yr
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex flex-col gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={handleOpenMathAnalysis}
+              className="w-full py-2.5 px-4 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white rounded-[10px] text-sm font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
+            >
+              <BarChart3 className="w-4 h-4" />
+              <span>
+                {showAnalysis ? 'Refresh Mathematical Analysis' : 'View Mathematical Analysis'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenAiReport}
+              className="w-full py-2.5 px-4 bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#064E3B] dark:hover:bg-[#047857] text-white rounded-[10px] text-sm font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Analyze with AI Agent</span>
+            </button>
+          </div>
+        </aside>
       </div>
 
-      {/* SECTION C: MATHEMATICAL ANALYSIS & CHARTS (Shown when requested or preset loaded) */}
+      {/* SECTION C: MATHEMATICAL ANALYSIS & CHARTS (Shown when requested) */}
       {showAnalysis && (
-        <div ref={analysisRef} className="flex flex-col gap-5 pt-2">
+        <div ref={analysisRef} className="flex flex-col gap-5 pt-4 border-t border-[var(--border-warm)]">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-2xl font-semibold text-[var(--text-main)]">
               Mathematical Analysis &amp; Visual Breakdown
@@ -966,7 +1065,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
                     contentStyle={tooltipStyle}
                   />
                   <ReferenceLine x={1500} stroke="#15803D" strokeDasharray="4 4" />
-                  <ReferenceLine x={2000} stroke="#AC3400" strokeDasharray="4 4" />
+                  <ReferenceLine x={2000} stroke="#DC2626" strokeDasharray="4 4" />
                   <Bar dataKey="value" radius={[0, 6, 6, 0]} barSize={22}>
                     {gaugeData.map((entry, idx) => (
                       <Cell key={idx} fill={entry.fill} />
@@ -997,7 +1096,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
                       contentStyle={tooltipStyle}
                     />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey="Scope 1 (Direct)" stackId="a" fill="#AC3400" />
+                    <Bar dataKey="Scope 1 (Direct)" stackId="a" fill="#1E293B" />
                     <Bar dataKey="Scope 2 (Grid)" stackId="a" fill="#D97706" />
                     <Bar
                       dataKey="Scope 3 (Commute & Waste)"
@@ -1056,7 +1155,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({
 interface OptionalAccordionProps {
   title: string;
   subtitle: string;
-  subtitleColor: 'terracotta' | 'teal' | 'muted';
+  subtitleColor: 'teal' | 'muted';
   enabled: boolean;
   isOpen: boolean;
   onToggleEnabled: () => void;
@@ -1077,11 +1176,7 @@ const OptionalAccordion: React.FC<OptionalAccordionProps> = ({
   children,
 }) => {
   const subColorClass =
-    subtitleColor === 'terracotta'
-      ? 'text-[var(--accent-terracotta)]'
-      : subtitleColor === 'teal'
-      ? 'text-[var(--accent-teal)]'
-      : 'text-[var(--text-muted)]';
+    subtitleColor === 'teal' ? 'text-[var(--accent-teal)]' : 'text-[var(--text-muted)]';
 
   return (
     <div

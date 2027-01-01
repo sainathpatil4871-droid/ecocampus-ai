@@ -80,9 +80,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={onOpenAiReport}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent-terracotta)] hover:bg-[var(--accent-terracotta-hover)] text-white rounded-[10px] text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#064E3B] dark:hover:bg-[#047857] text-white rounded-[10px] text-sm font-semibold transition-colors cursor-pointer"
             >
-              <Bot className="w-4 h-4" />
+              <Sparkles className="w-4 h-4" />
               <span>AI Audit Report</span>
             </button>
           )}
@@ -237,13 +237,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={onOpenAiReport}
-          className="text-left bg-[var(--bg-card)] border border-[var(--border-warm)] hover:border-[var(--accent-terracotta)] rounded-[16px] p-5 flex flex-col justify-between gap-4 transition-colors cursor-pointer group"
+          className="text-left bg-[var(--bg-card)] border border-[var(--border-warm)] hover:border-[var(--accent-primary)] rounded-[16px] p-5 flex flex-col justify-between gap-4 transition-colors cursor-pointer group"
         >
           <div className="flex items-start justify-between gap-3">
-            <div className="w-10 h-10 rounded-[10px] bg-[var(--accent-terracotta-bg)] flex items-center justify-center text-[var(--accent-terracotta)]">
+            <div className="w-10 h-10 rounded-[10px] bg-emerald-500/10 border border-emerald-600/20 flex items-center justify-center text-[#065F5B] dark:text-[#95D3BA]">
               <Bot className="w-5 h-5" />
             </div>
-            <ArrowRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-terracotta)] transition-colors" />
+            <ArrowRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] transition-colors" />
           </div>
           <div>
             <h3 className="text-base font-semibold text-[var(--text-main)]">

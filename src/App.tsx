@@ -160,6 +160,7 @@ export function App() {
               campusName={inputs.campusName}
               result={result}
               onGoCalculator={() => handleNavigate('calculator')}
+              onLoadPreset={(presetInputs) => setInputs(presetInputs)}
             />
           )}
           {activeTab === 'sdg' && <SdgMappingView inputs={inputs} result={result} />}

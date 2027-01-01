@@ -128,7 +128,7 @@ export const MethodologyView: React.FC = () => {
                     <span
                       className={`font-semibold ${
                         row.category === 'Compulsory'
-                          ? 'text-[var(--accent-terracotta)]'
+                          ? 'text-[var(--accent-primary)] dark:text-[var(--accent-teal)]'
                           : 'text-[var(--text-muted)]'
                       }`}
                     >
